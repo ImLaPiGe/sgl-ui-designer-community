@@ -15,7 +15,7 @@ import {
   fontContainsUnicode, fontCoversSymbols
 } from './render_common.js';
 import { setLogger as setUpdaterLogger } from './updater.js';
-import { initAIPanel } from './ai_panel.js';
+import { initMcpBridge } from './mcp_client.js';
 import {
   setupGlobalInteraction,
   render as previewRender,
@@ -30,7 +30,7 @@ initNav('editor');
 setupWindowControls();
 setupUpdateChecker();
 AppState.init();
-initAIPanel();
+initMcpBridge();
 let _previewMode = false;
 let _fontPreloadInProgress = false;
 let _fontPreloadQueued = false;
@@ -2948,135 +2948,33 @@ function renderWidgetVisual(el, w, renderSize) {
     }
 
     case 'battery': {
-      // 严格对齐 sgl_battery.c :: sgl_battery_construct_cb
-      // 坐标系为闭区间 [0, W-1]×[0, H-1]；body 内缩 obj->border；盖帽侧再让出 cap_len
-      const batAlpha = p('alpha', 140);
+      // 对齐 sgl_battery.c：分段电芯，百分比在外壳下方。充电标志库本身不绘制。
       const bLevel = Math.min(100, Math.max(0, p('level', p('value', 100))));
-      const bVert = p('vertical', true);
-      const bLowCol = p('lowColor', '#E74C3C');
-      const bMedCol = p('mediumColor', '#F39C12');
-      const bHighCol = p('highColor', '#2ECC71');
-      const levelCol = bLevel < 20 ? bLowCol : (bLevel < 50 ? bMedCol : bHighCol);
-      // SGL: fill_color.full==0 → 按电量色；非 0 则固定 fill_color
-      const rawFill = p('fillColor', '');
-      const bFillCol = (rawFill && String(rawFill).trim()) ? rawFill : levelCol;
-      const bBorderCol = p('borderColor', '#B4B4B4');
-      const bBgCol = p('bgColor', '#1E1E1E');
-      // SGL create: border=1, radius=4, pad=3；alpha 默认 140
-      const bBorder = 1;
-      const bRadius = Math.max(4, 1);
-      const bPad = 3;
-      const borderColObj = SGLR.hexToColor(bBorderCol);
-      const bgColObj = SGLR.hexToColor(bBgCol);
-      const white = SGLR.SGL_COLOR_WHITE;
-      const black = SGLR.SGL_COLOR_BLACK;
-
       const surf = sglSurface(w.width, w.height);
-
-      const bodyX1 = bBorder;
-      const bodyY1 = bBorder;
-      const bodyX2 = w.width - 1 - bBorder;
-      const bodyY2 = w.height - 1 - bBorder;
-      const bodyW = bodyX2 - bodyX1;
-      const bodyH = bodyY2 - bodyY1;
-      const capLen = bVert ? Math.max(Math.floor(bodyH / 20), 2) : Math.max(Math.floor(bodyW / 20), 2);
-      const capThickW = bVert ? Math.floor(bodyW / 2) : Math.max(Math.floor(bodyH / 3), 4);
-      const capThickH = bVert ? Math.max(Math.floor(bodyW / 3), 4) : Math.floor(bodyH / 3);
-
-      // body rect：盖帽侧缩小
-      let bx1, by1, bx2, by2;
-      if (bVert) {
-        bx1 = bodyX1; by1 = bodyY1 + capLen; bx2 = bodyX2; by2 = bodyY2;
-      } else {
-        bx1 = bodyX1; by1 = bodyY1; bx2 = bodyX2 - capLen; by2 = bodyY2;
-      }
-      const bw = bx2 - bx1;
-      const bh = by2 - by1;
-
-      // 1. 边框 + 背景（SGL: fill_rect_border border=2, 再 fill_rect bg）
-      SGLR.drawFillRectBorder(surf, bx1, by1, bx2, by2, bRadius, borderColObj, 2, batAlpha);
-      SGLR.drawFillRect(surf, bx1, by1, bx2, by2, bRadius, bgColObj, batAlpha);
-
-      // 2. 机身 3D 高光/阴影
-      if (bVert) {
-        const hlW = Math.max(Math.floor(bw / 8), 1);
-        SGLR.drawFillRect(surf, bx1, by1, bx1 + hlW, by2, bRadius, white, Math.floor(batAlpha * 80 / 255));
-        const shW = Math.max(Math.floor(bw / 10), 1);
-        SGLR.drawFillRect(surf, bx2 - shW, by1, bx2, by2, 0, black, Math.floor(batAlpha * 90 / 255));
-      } else {
-        const hlH = Math.max(Math.floor(bh / 8), 1);
-        SGLR.drawFillRect(surf, bx1, by1, bx2, by1 + hlH, bRadius, white, Math.floor(batAlpha * 80 / 255));
-        const shH = Math.max(Math.floor(bh / 10), 1);
-        SGLR.drawFillRect(surf, bx1, by2 - shH, bx2, by2, 0, black, Math.floor(batAlpha * 90 / 255));
-      }
-
-      // 3. 填充区
-      const fillX1 = bx1 + bPad;
-      const fillY1 = by1 + bPad;
-      const fillX2 = bx2 - bPad;
-      const fillY2 = by2 - bPad;
-      const fw = fillX2 - fillX1;
-      const fh = fillY2 - fillY1;
-      if (fw > 0 && fh > 0) {
-        const fillBg = SGLR.colorMixer(bgColObj, black, 40);
-        SGLR.drawFillRect(surf, fillX1, fillY1, fillX2, fillY2, bRadius - 1, fillBg, batAlpha);
-        const fc = SGLR.hexToColor(bFillCol);
-        if (bVert) {
-          const levelH = Math.floor(fh * Math.min(bLevel, 100) / 100);
-          if (levelH > 0) {
-            const fy1 = fillY2 - levelH;
-            SGLR.drawFillRect(surf, fillX1, fy1, fillX2, fillY2, bRadius - 1, fc, batAlpha);
-            const hlW = Math.max(Math.floor(fw / 5), 2);
-            SGLR.drawFillRect(surf, fillX1, fy1, fillX1 + hlW, fillY2, bRadius - 1, white, Math.floor(batAlpha * 90 / 255));
-            const shW = Math.max(Math.floor(fw / 6), 1);
-            SGLR.drawFillRect(surf, fillX2 - shW, fy1, fillX2, fillY2, 0, black, Math.floor(batAlpha * 100 / 255));
-          }
-        } else {
-          const levelW = Math.floor(fw * Math.min(bLevel, 100) / 100);
-          if (levelW > 0) {
-            const fx2 = fillX1 + levelW;
-            SGLR.drawFillRect(surf, fillX1, fillY1, fx2, fillY2, bRadius - 1, fc, batAlpha);
-            const hlH = Math.max(Math.floor(fh / 5), 2);
-            SGLR.drawFillRect(surf, fillX1, fillY1, fx2, fillY1 + hlH, bRadius - 1, white, Math.floor(batAlpha * 90 / 255));
-            const shH = Math.max(Math.floor(fh / 6), 1);
-            SGLR.drawFillRect(surf, fillX1, fillY2 - shH, fx2, fillY2, 0, black, Math.floor(batAlpha * 100 / 255));
-          }
-        }
-      }
-
-      // 4. 盖帽（SGL 当前未绘制充电闪电，仅画正极帽）
-      if (bVert) {
-        const cx = bx1 + Math.floor((bw - capThickW) / 2);
-        SGLR.drawFillRect(surf, cx - 1, by1 - capLen, cx + capThickW + 1, by1, 0, bgColObj, batAlpha);
-        const capCol = SGLR.colorMixer(bgColObj, borderColObj, 180);
-        SGLR.drawFillRect(surf, cx, by1 - capLen, cx + capThickW, by1, 2, capCol, batAlpha);
-        const chl = Math.max(Math.floor(capThickW / 4), 1);
-        SGLR.drawFillRect(surf, cx, by1 - capLen, cx + chl, by1, 2, white, Math.floor(batAlpha * 70 / 255));
-        const csh = Math.max(Math.floor(capThickW / 5), 1);
-        SGLR.drawFillRect(surf, cx + capThickW - csh, by1 - capLen, cx + capThickW, by1, 0, black, Math.floor(batAlpha * 60 / 255));
-      } else {
-        const cy = by1 + Math.floor((bh - capThickH) / 2);
-        SGLR.drawFillRect(surf, bx2, cy - 1, bx2 + capLen, cy + capThickH + 1, 0, bgColObj, batAlpha);
-        const capCol = SGLR.colorMixer(bgColObj, borderColObj, 180);
-        SGLR.drawFillRect(surf, bx2, cy, bx2 + capLen, cy + capThickH, 2, capCol, batAlpha);
-        const chl = Math.max(Math.floor(capThickH / 4), 1);
-        SGLR.drawFillRect(surf, bx2, cy, bx2 + capLen, cy + chl, 2, white, Math.floor(batAlpha * 70 / 255));
-        const csh = Math.max(Math.floor(capThickH / 5), 1);
-        SGLR.drawFillRect(surf, bx2, cy + capThickH - csh, bx2 + capLen, cy + capThickH, 0, black, Math.floor(batAlpha * 60 / 255));
-      }
-
+      const layout = SGLR.drawBattery(surf, SGLR, {
+        width: w.width,
+        height: w.height,
+        alpha: p('alpha', 200),
+        level: bLevel,
+        vertical: p('vertical', true),
+        cells: p('cells', 10),
+        lowColor: p('lowColor', '#EF4444'),
+        mediumColor: p('mediumColor', '#F59E0B'),
+        highColor: p('highColor', '#22C55E'),
+        fillColor: p('fillColor', ''),
+        borderColor: p('borderColor', '#808080'),
+        showPercentage: p('showPercentage', false),
+        fontSize: p('fontSize', 14)
+      });
       SGLR.flushSurface(surf);
-
-      // 5. 百分比：SGL 在 body 内居中（充电标志 SGL 未实现绘制，此处不画闪电）
-      if (p('showPercentage', false)) {
+      if (layout.label) {
         overlayText({
           text: bLevel + '%',
           color: p('textColor', '#FFFFFF'),
           fontSize: p('fontSize', 14),
           fontFamily: p('fontFamily', ''),
-          align: 'CENTER',
-          x: bx1, y: by1, w: bw, h: bh,
-          offX: 0, offY: 0
+          align: 'TOP_MID',
+          x: layout.label.x, y: layout.label.y, w: layout.label.w, h: layout.label.h
         });
       }
       break;
@@ -3659,19 +3557,19 @@ function renderWidgetVisual(el, w, renderSize) {
       }
       break;
     }
-    case 'viewlist': {
-      // SGL viewlist: 仅画背景圆角矩形（子项由框架绘制），用 SGLRenderer 像素级渲染
+    case 'calendar':
+    case 'barcode':
+    case 'digitalclock':
+    case 'menu':
+    case 'slimlabel':
+    case 'span':
+    case 'table':
+    case 'toast':
+    case 'winslate': {
       const surf = sglSurface(w.width, w.height);
-      SGLR.drawRect(surf, 0, 0, w.width - 1, w.height - 1, {
-        alpha: alpha,
-        border: p('borderWidth', 1),
-        border_alpha: alpha,
-        border_mask: 0,
-        color: SGLR.hexToColor(p('bgColor', '#FFFFFF')),
-        radius: p('radius', 0),
-        border_color: SGLR.hexToColor(p('borderColor', '#000000')),
-      });
+      const overlays = SGLR.drawDesignerWidget(surf, w);
       SGLR.flushSurface(surf);
+      overlays.forEach(o => overlayText(o));
       break;
     }
 
@@ -3689,7 +3587,7 @@ function renderWidgetVisual(el, w, renderSize) {
       const boxBorderW = p('borderWidth', 1); // SGL box 默认 border=1
       const boxRadius = p('radius', 0);
       const boxAlpha = alpha;
-      const boxScrollColor = SGLR.hexToColor(p('scrollColor', '#C8C8C8')); // SGL_THEME_SCROLL_FG_COLOR
+      const boxScrollColor = SGLR.hexToColor(p('scrollbarColor', p('scrollColor', '#C8C8C8')));
       const showV = p('showVScrollbar', 1);
       const showH = p('showHScrollbar', 1);
       const scrollEnable = p('scrollEnable', 1);
@@ -3896,6 +3794,9 @@ function renderWidgetVisual(el, w, renderSize) {
       const kbTextColor = SGLR.hexToColor(p('textColor', '#000000'));
       const kbBtnBorderWidth = p('btnBorderWidth', 0);
       const kbBtnBorderColor = SGLR.hexToColor(p('btnBorderColor', '#000000'));
+      const kbBtnAlpha = p('btnAlpha', 255);
+      const kbBtnMainAlpha = p('btnMainAlpha', kbBtnAlpha);
+      const kbBtnBorderAlpha = p('btnBorderAlpha', kbBtnAlpha);
       const kbFontSize = p('fontSize', 14);
       const kbFontBpp = p('fontBpp', 4);
       const kbFontFamily = getCssFontStack(p('fontFamily', ''));
@@ -3942,9 +3843,9 @@ function renderWidgetVisual(el, w, renderSize) {
 
           // 画按键矩形
           SGLR.drawRect(surf, btnX1, btnY1, btnX2, btnY2, {
-            alpha: alpha,
+            alpha: kbBtnMainAlpha,
             border: kbBtnBorderWidth,
-            border_alpha: alpha,
+            border_alpha: kbBtnBorderAlpha,
             border_mask: 0,
             color: kbBtnColor,
             radius: kbBtnRadius,
@@ -4060,7 +3961,7 @@ function renderWidgetVisual(el, w, renderSize) {
     case 'scope': {
       // 对齐 sgl_scope.c :: sgl_scope_construct_cb
       // 默认: bg=黑, grid=SGL_COLOR_GRAY(#808080), border_width=1, border=主题边框色,
-      //       v_min=-32768, v_max=32767, alpha 仅作用于波形；网格 alpha 固定 90
+      //       v_min=-32768, v_max=32767, alpha 仅作用于波形；网格 alpha 固定 128
       // 绘制: 背景+边框 → plot 区内 1/4·2/4·3/4 网格 → 每通道每列一点并用竖线连接
       const spBg = SGLR.hexToColor(p('bgColor', '#000000'));
       const spBorderWidth = Math.max(0, p('borderWidth', 1));
@@ -4096,13 +3997,19 @@ function renderWidgetVisual(el, w, renderSize) {
         break;
       }
 
-      // 2. 四分网格（SGL_SCOPE_GRID_ALPHA = 90）
-      const gridAlpha = 90;
+      // 2. 四分网格（SGL_SCOPE_GRID_ALPHA = 128，虚线 3px/3px）
+      const gridAlpha = 128;
+      const gridDashed = p('gridDashed', null) != null ? !!p('gridDashed', false) : (Number(p('gridLine', 0)) === 1);
       for (let g = 1; g < 4; g++) {
         const xPos = plotX1 + Math.trunc(cap * g / 4);
         const yPos = plotY1 + Math.trunc(plotH * g / 4);
-        SGLR.drawVLine(surf, xPos, plotY1, plotY2, 1, spGridColor, gridAlpha);
-        SGLR.drawHLine(surf, plotX1, plotX2, yPos, 1, spGridColor, gridAlpha);
+        if (gridDashed) {
+          SGLR.drawDashedLine(surf, xPos, plotY1, xPos, plotY2, 3, 3, spGridColor, gridAlpha);
+          SGLR.drawDashedLine(surf, plotX1, yPos, plotX2, yPos, 3, 3, spGridColor, gridAlpha);
+        } else {
+          SGLR.drawVLine(surf, xPos, plotY1, plotY2, 1, spGridColor, gridAlpha);
+          SGLR.drawHLine(surf, plotX1, plotX2, yPos, 1, spGridColor, gridAlpha);
+        }
       }
 
       const span = spVMax - spVMin;
@@ -4122,6 +4029,9 @@ function renderWidgetVisual(el, w, renderSize) {
       const chColStr = p('channelWaveformColors', '#00FF00') || '#00FF00';
       const chCols = chColStr.split(';').map(s => s.trim()).filter(s => s);
       const defaultChCols = ['#00FF00', '#FF0000', '#0000FF', '#FFFF00'];
+      const spWaveW = Math.max(1, p('waveformWidth', 1) || 1);
+      const spLwLo = Math.floor((spWaveW - 1) / 2);
+      const spLwHi = Math.floor(spWaveW / 2);
       // 可选设计态数据：channelBuffers "ch0,..|ch1,.."；无数据则画演示正弦
       const chBufStr = p('channelBuffers', '') || '';
       const channels = chBufStr ? chBufStr.split('|') : [];
@@ -4146,8 +4056,9 @@ function renderWidgetVisual(el, w, renderSize) {
           const y = mapY(v);
           const x = plotX1 + sc;
           if (prevY == null) prevY = y;
-          // 与 SGL 一致：相邻采样用竖线连接，不做斜线抗锯齿
-          SGLR.drawVLine(surf, x, Math.min(prevY, y), Math.max(prevY, y), 1, col, spWaveAlpha);
+          const lo = Math.min(prevY, y) - spLwLo;
+          const hi = Math.max(prevY, y) + spLwHi;
+          SGLR.drawVLine(surf, x, lo, hi, 1, col, spWaveAlpha);
           prevY = y;
         }
       }
@@ -4157,86 +4068,32 @@ function renderWidgetVisual(el, w, renderSize) {
     }
 
     case 'spectrum': {
-      // SGL spectrum: 严格移植自 sgl_spectrum.c
-      // 默认: alpha=255, bar_color=SGL_THEME_BG_COLOR(黑), bar_hat_color=mixer(BG黑,COLOR白,128)=灰
-      //       bar_mode=SGL_SPECTRUM_MODE_BLOCK(2), bar_hat_height=3
-      // bar_width = sgl_obj_get_width(obj) / (bar_num + 1)
-      // BAR 模式: rect.y1 = y2 - bar_value[i], 连续填充
-      // BLOCK 模式: 每个 bar 由多个 block 组成, block 高度=bar_hat_height, 间隔 1px
-      //   for (rect.y2 = y2; rect.y2 > pos; rect.y2 -= (bar_hat_height + 1)):
-      //     rect.y1 = rect.y2 - bar_hat_height + 1
-      // HAT 模式: rect_hat.y1 = min(y2 - bar_hat[i], rect.y1 - bar_hat_height)
-      // bar 间距: rect.x1 += (bar_width + 1)  (即 gap=1px)
+      // 对齐 sgl_spectrum.c：间距默认 4、均分居中；柱值按 0-100 百分比换成像素高度
       const specAlpha = alpha;
-      const specBarColor = SGLR.hexToColor(p('barColor', '#000000')); // SGL: SGL_THEME_BG_COLOR
-      const specHatColor = SGLR.hexToColor(p('barHatColor', '#808080')); // SGL: mixer(黑, 白, 128)
-      const specBarNum = Math.max(1, p('barNum', 12));
-      const specBarWidth = Math.max(1, Math.floor(w.width / (specBarNum + 1)));
-      const specHatHeight = Math.max(1, p('barHatHeight', 3));
-      // mode: 1=BAR, 2=BLOCK, 5=BAR_HAT, 6=BLOCK_HAT (SGL 宏定义)
+      const specBarColor = SGLR.hexToColor(p('barColor', '#000000'));
+      const specBarNum = Math.max(1, Math.min(64, p('barNum', 12) || 12));
+      const specHatHeight = p('barHatHeight', 3);
       const specMode = p('barMode', 2);
-      const hasHat = (specMode & 4) !== 0;
-      const isBlock = (specMode & 2) !== 0;
-      const isBar = (specMode & 1) !== 0;
-
+      const specGap = p('barGap', 4);
       const surf = sglSurface(w.width, w.height);
-
-      // 频谱数据 (bar_value 数组): 优先用 barValues 属性（0-100 百分比），无则用 sin 模拟
       const valStr = p('barValues', '');
-      let values;
+      const values = [];
       if (valStr) {
         const parsed = String(valStr).split(';').map(s => parseFloat(s.trim())).filter(v => !isNaN(v));
-        values = [];
         for (let i = 0; i < specBarNum; i++) {
           const v = Math.max(0, Math.min(100, parsed[i] != null ? parsed[i] : 0));
           values.push(Math.max(0, Math.round(w.height * v / 100)));
         }
       } else {
-        values = [];
         for (let i = 0; i < specBarNum; i++) {
           values.push(Math.floor((Math.sin(i * 0.5) * 0.3 + 0.5) * w.height));
         }
       }
-      // hat 值 (峰值跟随), 这里简化为 0
-      const hatValues = new Array(specBarNum).fill(0);
-
-      // SGL: rect.x1 = obj->coords.x1, rect.y2 = obj->coords.y2
-      let rectX1 = 0;
-      const objY2 = w.height - 1;
-
-      if (isBar) {
-        // BAR 模式: 连续填充
-        for (let i = 0; i < specBarNum; i++) {
-          const rectX2 = rectX1 + specBarWidth - 1;
-          const rectY1 = objY2 - values[i];
-          SGLR.drawFillRect(surf, rectX1, rectY1, rectX2, objY2, 0, specBarColor, specAlpha);
-          if (hasHat) {
-            const hatY1 = Math.min(objY2 - hatValues[i], rectY1 - specHatHeight);
-            const hatY2 = hatY1 + specHatHeight - 1;
-            SGLR.drawFillRect(surf, rectX1, hatY1, rectX2, hatY2, 0, specHatColor, specAlpha);
-          }
-          rectX1 += (specBarWidth + 1);
-        }
-      } else if (isBlock) {
-        // BLOCK 模式: 每隔 (bar_hat_height + 1) 像素画一个 block
-        for (let i = 0; i < specBarNum; i++) {
-          const pos = objY2 - values[i];
-          const rectX2 = rectX1 + specBarWidth - 1;
-          let lastRectY1 = objY2;
-          for (let curY2 = objY2; curY2 > pos; curY2 -= (specHatHeight + 1)) {
-            const curY1 = curY2 - specHatHeight + 1;
-            SGLR.drawFillRect(surf, rectX1, curY1, rectX2, curY2, 0, specBarColor, specAlpha);
-            lastRectY1 = curY1;
-          }
-          if (hasHat) {
-            const hatY1 = Math.min(objY2 - hatValues[i], lastRectY1 - specHatHeight);
-            const hatY2 = hatY1 + specHatHeight - 1;
-            SGLR.drawFillRect(surf, rectX1, hatY1, rectX2, hatY2, 0, specHatColor, specAlpha);
-          }
-          rectX1 += (specBarWidth + 1);
-        }
-      }
-
+      SGLR.drawSpectrumBars(surf, SGLR, {
+        width: w.width, height: w.height, count: specBarNum, gap: specGap,
+        valuesPx: values, mode: specMode, barColor: specBarColor,
+        hatHeight: specHatHeight, alpha: specAlpha
+      });
       SGLR.flushSurface(surf);
       break;
     }
@@ -4251,7 +4108,7 @@ function renderWidgetVisual(el, w, renderSize) {
       const qrScale = p('scale', 4);
       const qrZone = p('zone', 1);
       const qrCellRadius = p('cellRadius', 0);
-      const qrObjRadius = p('radius', 0);
+      const qrObjRadius = p('logoRadius', p('radius', 0));
       const qrBg = SGLR.hexToColor(p('bgColor', '#ffffff'));
       const qrCellColor = SGLR.hexToColor(p('cellColor', '#000000'));
       const qrLogoPath = p('logo', '');
@@ -4335,32 +4192,6 @@ function renderWidgetVisual(el, w, renderSize) {
           x: o.x, y: o.y
         });
       }
-      break;
-    }
-
-    case 'canvas': {
-      // SGL canvas: 背景 + 边框 + 网格线（painter 占位），用 SGLRenderer 像素级渲染
-      const surf = sglSurface(w.width, w.height);
-      const cvBg = SGLR.hexToColor(p('bgColor', '#1e1e2e'));
-      const cvBorderCol = SGLR.hexToColor(p('borderColor', '#3d3d5c'));
-      const cvBorderW = p('borderWidth', 1);
-      const cvRadius = p('radius', 4);
-      const cvGridCol = SGLR.hexToColor(p('color', '#8b5cf6'));
-      // 背景 + 边框
-      SGLR.drawRect(surf, 0, 0, w.width - 1, w.height - 1, {
-        alpha: alpha, border: cvBorderW, border_alpha: alpha, border_mask: 0,
-        color: cvBg, border_color: cvBorderCol, radius: cvRadius
-      });
-      // 网格线（透明度 0.1 ≈ 26）
-      const gridAlpha = Math.round(alpha * 0.1);
-      const step = 10;
-      for (let x = step; x < w.width; x += step) {
-        SGLR.drawVLine(surf, x, 0, w.height - 1, 1, cvGridCol, gridAlpha);
-      }
-      for (let y = step; y < w.height; y += step) {
-        SGLR.drawHLine(surf, 0, w.width - 1, y, 1, cvGridCol, gridAlpha);
-      }
-      SGLR.flushSurface(surf);
       break;
     }
 
@@ -5158,6 +4989,70 @@ function renderWidgetVisual(el, w, renderSize) {
       break;
     }
 
+    case 'launcher': {
+      const lnAlpha = alpha;
+      const lnBg = SGLR.hexToColor(p('bgColor', '#1e1e2e'));
+      const lnNavCol = p('navigbarColor', '#3d3d5c');
+      const lnLabelCol = p('labelColor', '#ffffff');
+      const lnIconSize = p('iconSize', 48);
+      const lnGridCol = Math.max(1, p('gridCol', 3));
+      const lnGridRow = Math.max(1, p('gridRow', 4));
+      const lnMarginL = p('marginLeft', 10);
+      const lnMarginR = p('marginRight', 10);
+      const lnMarginT = p('marginTop', 10);
+      const lnMarginB = p('marginBottom', 10);
+      const lnNavH = 24;
+      const lnFontSize = p('fontSize', 12);
+      const lnRadius = p('radius', 8);
+      const lnApps = String(p('apps', ''))
+        .split(/[\n;]+/)
+        .map(s => s.trim())
+        .filter(Boolean)
+        .map(line => {
+          const sep = line.includes('|') ? line.indexOf('|') : line.indexOf(',');
+          if (sep >= 0) return line.slice(0, sep).trim() || 'App';
+          return line;
+        });
+      const surf = sglSurface(w.width, w.height);
+      SGLR.drawFillRect(surf, 0, 0, w.width - 1, w.height - 1, lnRadius, lnBg, lnAlpha);
+      const contentH = w.height - lnNavH - lnMarginB;
+      const contentW = w.width - lnMarginL - lnMarginR;
+      const cellW = Math.floor(contentW / lnGridCol);
+      const cellH = Math.floor((contentH - lnMarginT) / lnGridRow);
+      const iconCount = lnApps.length > 0 ? lnApps.length : (lnGridCol * lnGridRow);
+      const labels = [];
+      for (let i = 0; i < iconCount && i < lnGridCol * lnGridRow; i++) {
+        const c = i % lnGridCol;
+        const r = Math.floor(i / lnGridCol);
+        const cx = lnMarginL + c * cellW + Math.floor(cellW / 2);
+        const cy = lnMarginT + r * cellH + Math.floor(cellH / 2) - Math.floor(lnFontSize / 2);
+        const ix = cx - Math.floor(lnIconSize / 2);
+        const iy = cy - Math.floor(lnIconSize / 2);
+        SGLR.drawFillRect(surf, ix, iy, ix + lnIconSize - 1, iy + lnIconSize - 1, 8, SGLR.hexToColor('#8b5cf6'), lnAlpha);
+        labels.push({
+          text: lnApps[i] || ('App ' + (i + 1)),
+          x: lnMarginL + c * cellW,
+          y: iy + lnIconSize + 2,
+          w: cellW
+        });
+      }
+      SGLR.drawFillRect(surf, 0, w.height - lnNavH, w.width - 1, w.height - 1, 0, SGLR.hexToColor(lnNavCol), lnAlpha);
+      SGLR.flushSurface(surf);
+      for (const lb of labels) {
+        overlayText({
+          text: lb.text, color: lnLabelCol, fontSize: lnFontSize, fontFamily: p('fontFamily', ''),
+          align: 'CENTER', x: lb.x, y: lb.y, w: lb.w, h: lnFontSize + 2
+        });
+      }
+      const lnPage = Math.max(0, p('currentPage', 0));
+      overlayText({
+        text: '●'.repeat(Math.max(1, lnPage + 1)),
+        color: lnLabelCol, fontSize: lnFontSize, fontFamily: p('fontFamily', ''),
+        align: 'CENTER', x: 0, y: w.height - lnNavH, w: w.width, h: lnNavH
+      });
+      break;
+    }
+
     default: {
       // SGL 默认: 背景 + 边框 + 居中类型名，用 SGLRenderer 像素级渲染
       const surf = sglSurface(w.width, w.height);
@@ -5311,7 +5206,7 @@ function getAllDescendantIds(wId, page) {
 
 /** 适合作为父对象的容器类型（与 SGL 常用容器对齐；其它类型仍可选，但排在后面） */
 const PARENT_CONTAINER_TYPES = new Set([
-  'rect', 'rect_ext', 'box', 'win', 'viewlist', 'msgbox',
+  'rect', 'rect_ext', 'box', 'win', 'winslate', 'msgbox',
   'tabview', 'scrollview',
 ]);
 

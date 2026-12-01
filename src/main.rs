@@ -1,7 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-mod llm;
 mod font_generator;
+mod mcp;
 
 use serde::{Deserialize, Deserializer, Serialize};
 use base64::Engine;
@@ -6495,89 +6495,6 @@ fn run_simulator(project_path: String) -> Result<String, String> {
     Ok("模拟器已启动".to_string())
 }
 
-/// 检查目录路径是否为敏感的系统目录，防止信息泄露
-fn is_sensitive_system_dir(path: &std::path::Path) -> bool {
-    let path_str = path.to_string_lossy().to_lowercase();
-    // Windows 系统敏感目录
-    let sensitive = [
-        "\\windows\\",
-        "\\program files\\",
-        "\\program files (x86)\\",
-        "\\programdata\\",
-        "\\users\\",
-        "\\$recycle.bin",
-        "\\system volume information",
-        "\\config\\",
-        "\\syswow64\\",
-        "\\drivers\\",
-    ];
-    for s in &sensitive {
-        if path_str.contains(s) {
-            return true;
-        }
-    }
-    false
-}
-
-/// 列出指定目录下的文件和子目录
-#[tauri::command]
-fn list_directory(path: String) -> Result<serde_json::Value, String> {
-    use std::fs;
-    let dir = std::path::Path::new(&path);
-    if !dir.exists() {
-        return Err(format!("路径不存在: {}", path));
-    }
-    if !dir.is_dir() {
-        return Err(format!("不是目录: {}", path));
-    }
-    if is_sensitive_system_dir(dir) {
-        return Err("拒绝访问系统敏感目录".to_string());
-    }
-
-    let entries = fs::read_dir(dir).map_err(|e| format!("读取目录失败: {}", e))?;
-    let mut items = Vec::new();
-
-    for entry in entries {
-        if let Ok(entry) = entry {
-            let file_type = entry.file_type().map_err(|e| format!("获取文件类型失败: {}", e))?;
-            let name = entry.file_name().to_string_lossy().to_string();
-            let path = entry.path().to_string_lossy().to_string();
-            let extension = std::path::Path::new(&name)
-                .extension()
-                .map(|e| e.to_string_lossy().to_lowercase())
-                .unwrap_or_default();
-
-            items.push(serde_json::json!({
-                "name": name,
-                "path": path,
-                "isDir": file_type.is_dir(),
-                "isFile": file_type.is_file(),
-                "extension": extension,
-            }));
-        }
-    }
-
-    // 按名称排序：目录在前，文件在后
-    items.sort_by(|a, b| {
-        let a_dir = a["isDir"].as_bool().unwrap_or(false);
-        let b_dir = b["isDir"].as_bool().unwrap_or(false);
-        match (a_dir, b_dir) {
-            (true, false) => std::cmp::Ordering::Less,
-            (false, true) => std::cmp::Ordering::Greater,
-            _ => {
-                let a_name = a["name"].as_str().unwrap_or("");
-                let b_name = b["name"].as_str().unwrap_or("");
-                a_name.cmp(b_name)
-            }
-        }
-    });
-
-    Ok(serde_json::json!({
-        "path": path,
-        "items": items
-    }))
-}
-
 /// 将前端生成的字模 C 文件直接写入到 fonts 目录（替代 sgl_font_conv.exe 调用）
 /// font_files: 前端 generateFontCFiles() 返回的 {fontId, fileName, content} 数组
 /// fonts_dir: 目标 fonts 目录路径
@@ -6741,6 +6658,10 @@ fn main() {
     let result = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_shell::init())
+        .setup(|app| {
+            mcp::start(app.handle().clone());
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             generate_code,
             save_project,
@@ -6759,22 +6680,12 @@ fn main() {
             append_log,
             get_image_data_url,
             get_opaque_image_data_url,
-            list_directory,
             get_font_file_fingerprint,
             download_and_install_update,
-            // LLM 模块
-            llm::load_llm_config,
-            llm::save_llm_config,
-            llm::llm_chat,
-            llm::llm_stream_chat,
-            llm::llm_test_connection,
-            llm::llm_list_models,
-            // AI 对话历史独立存储
-            load_ai_chat_history,
-            save_ai_chat_history,
-            clear_ai_chat_history,
             generate_font_c,
-            save_png_to_desktop_or_dir
+            save_png_to_desktop_or_dir,
+            mcp::mcp_result,
+            mcp::mcp_status
         ])
         .run(tauri::generate_context!());
 
@@ -7035,99 +6946,3 @@ fn get_font_file_fingerprint(font_path: String) -> Result<String, String> {
     Ok(format!("{}_{}", size, modified))
 }
 
-/// 读取项目独立存储的 AI 对话历史（与项目文件分离，避免项目文件膨胀）
-/// path 为项目文件路径，对话历史存储在同目录的 .ai_chat_history.json
-#[tauri::command]
-fn load_ai_chat_history(project_path: String) -> Result<serde_json::Value, String> {
-    use std::fs;
-    use std::path::PathBuf;
-
-    let project_file = PathBuf::from(&project_path);
-    let history_file = project_file
-        .parent()
-        .ok_or("无法获取项目目录")?
-        .join(".ai_chat_history.json");
-
-    if !history_file.exists() {
-        return Ok(serde_json::json!([]));
-    }
-
-    let content = fs::read_to_string(&history_file)
-        .map_err(|e| format!("读取对话历史失败: {}", e))?;
-
-    let value: serde_json::Value = serde_json::from_str(&content)
-        .map_err(|e| format!("解析对话历史失败: {}", e))?;
-
-    Ok(value)
-}
-
-/// 保存项目独立存储的 AI 对话历史
-/// 写入同目录的 .ai_chat_history.json，原子写入避免文件损坏
-#[tauri::command]
-fn save_ai_chat_history(project_path: String, history: serde_json::Value) -> Result<(), String> {
-    use std::fs;
-    use std::path::PathBuf;
-
-    let project_file = PathBuf::from(&project_path);
-    let project_dir = project_file
-        .parent()
-        .ok_or("无法获取项目目录")?;
-
-    // 确保目录存在
-    if !project_dir.exists() {
-        fs::create_dir_all(project_dir)
-            .map_err(|e| format!("创建目录失败: {}", e))?;
-    }
-
-    let history_file = project_dir.join(".ai_chat_history.json");
-    let tmp_file = project_dir.join(".ai_chat_history.json.tmp");
-
-    let content = serde_json::to_string_pretty(&history)
-        .map_err(|e| format!("序列化对话历史失败: {}", e))?;
-
-    // 原子写入：先写临时文件，再 rename 覆盖（在 Windows 上 rename 替换现有文件也是原子的）
-    fs::write(&tmp_file, content)
-        .map_err(|e| format!("写入临时文件失败: {}", e))?;
-
-    // Windows 上 fs::rename 不能直接覆盖现有文件，需要先备份旧文件再恢复
-    // 但跨平台最简单可靠的做法：若目标已存在先 remove 再 rename
-    if history_file.exists() {
-        // 备份到带时间戳的临时文件，避免极端情况下历史丢失
-        let backup_file = project_dir.join(format!(
-            ".ai_chat_history.json.bak.{}",
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .map(|d| d.as_millis())
-                .unwrap_or(0)
-        ));
-        if let Err(e) = fs::rename(&history_file, &backup_file) {
-            // 备份失败时直接清理旧文件，保证 rename 能成功
-            let _ = fs::remove_file(&history_file);
-            let _ = e;
-        }
-    }
-    fs::rename(&tmp_file, &history_file)
-        .map_err(|e| format!("重命名临时文件失败: {}", e))?;
-
-    Ok(())
-}
-
-/// 清理指定项目的 AI 对话历史
-#[tauri::command]
-fn clear_ai_chat_history(project_path: String) -> Result<(), String> {
-    use std::fs;
-    use std::path::PathBuf;
-
-    let project_file = PathBuf::from(&project_path);
-    let history_file = project_file
-        .parent()
-        .ok_or("无法获取项目目录")?
-        .join(".ai_chat_history.json");
-
-    if history_file.exists() {
-        fs::remove_file(&history_file)
-            .map_err(|e| format!("删除对话历史失败: {}", e))?;
-    }
-
-    Ok(())
-}

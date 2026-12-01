@@ -4447,6 +4447,9 @@ function _drawChartGridAndLabels(surf, w, R, opts, overlays, plotRect, fullRect,
           R.drawHLine(surf, plotRect.x1, plotRect.x2, y, 1, gridColor, mixGridAlpha);
         }
       }
+      if (w.axisTicks && mixGridAlpha) {
+        R.drawHLine(surf, plotRect.x1 - 4, plotRect.x1 - 1, y, 1, gridColor, mixGridAlpha);
+      }
 
       if (showLabels && opts.hasFont && labelAreaX2 > objX1 + 2) {
         let textY = y - Math.floor(fontHeight / 2);
@@ -4481,6 +4484,9 @@ function _drawChartGridAndLabels(surf, w, R, opts, overlays, plotRect, fullRect,
           R.drawVLine(surf, x, plotRect.y1, plotRect.y2, 1, gridColor, mixGridAlpha);
         }
       }
+      if (w.axisTicks && mixGridAlpha) {
+        R.drawVLine(surf, x, plotRect.y2 + 1, plotRect.y2 + 4, 1, gridColor, mixGridAlpha);
+      }
 
       if (showLabels && opts.hasFont) {
         let labelStr;
@@ -4504,6 +4510,59 @@ function _drawChartGridAndLabels(surf, w, R, opts, overlays, plotRect, fullRect,
       v += step;
     }
   }
+}
+
+// left,top,width,height → 相对控件左上角的闭区间绘图区。宽或高 <= 0 时返回 null（自动布局）
+function chartPlotRectFromRel(w, fullRect) {
+  if (w.plotAreaRel == null || String(w.plotAreaRel).trim() === '') return null;
+  const parts = String(w.plotAreaRel).split(',').map(s => Number(String(s).trim()));
+  if (parts.length < 4 || parts.some(n => !Number.isFinite(n))) return null;
+  const left = parts[0], top = parts[1], width = parts[2], height = parts[3];
+  if (width <= 0 || height <= 0) return null;
+  const plot = {
+    x1: fullRect.x1 + left,
+    y1: fullRect.y1 + top,
+    x2: fullRect.x1 + left + width - 1,
+    y2: fullRect.y1 + top + height - 1
+  };
+  if (plot.x1 < fullRect.x1) plot.x1 = fullRect.x1;
+  if (plot.y1 < fullRect.y1) plot.y1 = fullRect.y1;
+  if (plot.x2 > fullRect.x2) plot.x2 = fullRect.x2;
+  if (plot.y2 > fullRect.y2) plot.y2 = fullRect.y2;
+  return plot;
+}
+
+// 系列模式 0=折线 1=散点 2=折线+点。空串保持 SGL 创建默认：线 + 圆点、不填充
+function _lineSeriesStyle(w, si) {
+  const modes = String(w.seriesMode || '').split(';');
+  const modeRaw = (modes[si] || '').trim();
+  let showLine = true;
+  let showPoints = true;
+  if (modeRaw !== '') {
+    const mode = Number(modeRaw);
+    if (mode === 0) { showLine = true; showPoints = false; }
+    else if (mode === 1) { showLine = false; showPoints = true; }
+    else { showLine = true; showPoints = true; }
+  }
+  const fills = String(w.seriesFill || '').split(';');
+  const fillRaw = (fills[si] || '').trim();
+  const fillOn = fillRaw === '1' || fillRaw === 'true' || fillRaw === 'True';
+  const fillAlphas = String(w.seriesFillAlpha || '').split(';');
+  const fillText = (fillAlphas[si] || '').trim();
+  const fillNum = Number(fillText);
+  const fillAlpha = fillText !== '' && Number.isFinite(fillNum) ? fillNum : 0;
+  const styles = String(w.seriesPointStyle || '').split(';');
+  const styleText = (styles[si] || '').trim();
+  let pointShape = 1;
+  let pointRadius = 3;
+  if (styleText) {
+    const [shape, radius] = styleText.split(',').map(s => s.trim());
+    const shapeNum = Number(shape);
+    const radiusNum = Number(radius);
+    if (Number.isFinite(shapeNum)) pointShape = shapeNum;
+    if (Number.isFinite(radiusNum) && radiusNum > 0) pointRadius = radiusNum;
+  }
+  return { showLine, showPoints, fillOn, fillAlpha, pointShape, pointRadius };
 }
 
 // 折线图渲染（移植 sgl_linechart_construct_cb）
@@ -4557,12 +4616,11 @@ function _drawLinechart(surf, w, R, opts, overlays) {
 
   let plot_rect;
 
-  // custom_plot_rect 默认为 false，走 auto 布局
-  let custom_plot_rect = false;
+  // plotAreaRel = left,top,width,height；宽或高 <= 0 时回退自动边距
+  const customPlot = chartPlotRectFromRel(w, full_rect);
 
-  if (custom_plot_rect) {
-    // User-defined plot area (relative to widget top-left)
-    // 暂未实现
+  if (customPlot) {
+    plot_rect = customPlot;
   } else {
     let top_margin    = 4;
     let right_margin  = 4;
@@ -4637,13 +4695,13 @@ function _drawLinechart(surf, w, R, opts, overlays) {
   if (x_range <= 0) x_range = 1;
   if (y_range <= 0) y_range = 1;
 
-  // pad_x = max(point_radius)，SGL默认 show_points=1, point_radius=3
+  // pad_x = max(point_radius)。未填系列模式时与 SGL 创建默认一致：线 + 圆点
   let pad_x = 0;
-  for (let si = 0; si < seriesArr.length; si++) {
-    const show_points = true; // 默认开启
-    const point_radius = 3;   // 默认 3
-    if (show_points && point_radius > pad_x) {
-      pad_x = point_radius;
+  const seriesStyles = seriesArr.map((_, si) => _lineSeriesStyle(w, si));
+  for (let si = 0; si < seriesStyles.length; si++) {
+    const st = seriesStyles[si];
+    if (st.showPoints && st.pointShape !== 0 && st.pointRadius > pad_x) {
+      pad_x = st.pointRadius;
     }
   }
 
@@ -4663,18 +4721,25 @@ function _drawLinechart(surf, w, R, opts, overlays) {
     if (point_count === 0) continue;
 
     const line_color = R.hexToColor(seriesColors[si] || seriesColors[0] || '#FFFFFF');
-    let line_alpha = seriesLineAlpha[si] || 255;
-    if (line_alpha === 0) line_alpha = 255;
+    // SGL: line_alpha 为 0 时按 255 画
+    let line_alpha = seriesLineAlpha[si];
+    if (line_alpha == null || line_alpha === 0) line_alpha = 255;
     let mix = Math.floor(line_alpha * base_alpha / 255);
     if (mix === 0) mix = line_alpha;
     const eff_line_alpha = mix;
 
-    const fill_alpha = 0; // 默认 fill_under 关闭
+    const st = seriesStyles[si];
+    let fill_alpha = st.fillOn ? st.fillAlpha : 0;
+    if (fill_alpha) {
+      let mixFill = Math.floor(fill_alpha * base_alpha / 255);
+      if (mixFill === 0) mixFill = fill_alpha;
+      fill_alpha = mixFill;
+    }
     const line_width = seriesLineWidth[si] || 2;
-    const show_line = true;
-    const show_points = true;
-    const point_radius = 3;
-    const point_shape = 0; // SGL_LINECHART_POINT_SHAPE_CIRCLE
+    const show_line = st.showLine;
+    const show_points = st.showPoints;
+    const point_radius = st.pointRadius;
+    const point_shape = st.pointShape;
 
     let prev_x = 0, prev_y = 0;
     let prev_valid = false;
@@ -4693,6 +4758,14 @@ function _drawLinechart(surf, w, R, opts, overlays) {
       let y = plot_rect.y2 - Math.floor((vy - yAxis.min) * plot_h / y_range);
 
       if (prev_valid) {
+        if (fill_alpha) {
+          R.drawFillPolygon(surf, [
+            { x: prev_x, y: prev_y },
+            { x, y },
+            { x, y: baseline_y },
+            { x: prev_x, y: baseline_y }
+          ], line_color, fill_alpha);
+        }
         if (show_line) {
           // SGL sgl_linechart_draw_segment_line：逻辑宽度 1:1 映射
           let effWidth;
@@ -4704,8 +4777,12 @@ function _drawLinechart(surf, w, R, opts, overlays) {
         }
       }
 
-      if (show_points) {
-        R.drawFillCircle(surf, x, y, point_radius, line_color, eff_line_alpha);
+      if (show_points && point_shape !== 0 && point_radius > 0) {
+        if (point_shape === 2) {
+          R.drawFillRect(surf, x - point_radius, y - point_radius, x + point_radius, y + point_radius, 0, line_color, eff_line_alpha);
+        } else {
+          R.drawFillCircle(surf, x, y, point_radius, line_color, eff_line_alpha);
+        }
       }
 
       prev_x = x;
@@ -4766,7 +4843,8 @@ function _drawBarchart(surf, w, R, opts, overlays) {
     if (bottomMargin < fontH) bottomMargin = fontH;
   }
 
-  let plotRect = {
+  const customPlot = chartPlotRectFromRel(w, fullRect);
+  let plotRect = customPlot || {
     x1: fullRect.x1 + 44,
     y1: fullRect.y1 + 4,
     x2: fullRect.x2 - 4,
@@ -4923,6 +5001,473 @@ function getAlignPos(parentW, parentH, textW, textH, type) {
 // 导出 API
 // ============================================================
 
+// Bresenham 均分，与 sgl_split_len_avg 一致
+function splitLenAvg(length, count, gap) {
+  if (count <= 0) return [];
+  const available = length - (count - 1) * gap;
+  const base = Math.trunc(available / count);
+  const remainder = available - base * count;
+  const out = new Array(count);
+  let error = 0;
+  const half = Math.trunc(count / 2);
+  for (let i = 0; i < count; i++) {
+    let v = base;
+    error += remainder;
+    if (error > half) {
+      v += 1;
+      error -= count;
+    }
+    out[i] = v;
+  }
+  return out;
+}
+
+// sgl_spectrum_layout：间距默认 4，过宽时缩小，柱位居中
+function spectrumBarLayout(width, count, gap) {
+  let g = gap;
+  const n = count;
+  if (n <= 0 || width <= 0) return { xs: [], barWidth: 0, gap: g };
+  while (g > 1 && Math.trunc((width - (n - 1) * g) / n) < 1) g--;
+  if (g < 0) g = 0;
+  const widths = splitLenAvg(width, n, g);
+  const xs = new Array(n);
+  let x = 0;
+  for (let i = 0; i < n; i++) {
+    xs[i] = x;
+    x += widths[i] + g;
+  }
+  const slack = width - x + g;
+  if (slack > 1) {
+    const off = Math.trunc(slack / 2);
+    for (let i = 0; i < n; i++) xs[i] += off;
+  }
+  return { xs, barWidth: widths[0] || 0, gap: g };
+}
+
+// valuesPx 为像素高度（0..height）。mode 含 BLOCK 时按帽高分段。
+function drawSpectrumBars(surf, R, opts) {
+  const width = opts.width;
+  const height = opts.height;
+  const n = Math.max(0, Math.min(64, opts.count | 0));
+  const gap = opts.gap != null ? opts.gap : 4;
+  const layout = spectrumBarLayout(width, n, gap);
+  const bw = layout.barWidth;
+  if (bw <= 0 || height <= 0) return;
+  const mode = opts.mode != null ? opts.mode : 2;
+  const isBlock = (mode & 2) !== 0;
+  const alpha = opts.alpha != null ? opts.alpha : 255;
+  const barColor = opts.barColor;
+  const hatH = opts.hatHeight != null ? opts.hatHeight : 3;
+  const y2 = height - 1;
+  const values = opts.valuesPx || [];
+  const step = hatH + 1;
+  for (let i = 0; i < n; i++) {
+    const h = values[i] | 0;
+    if (h <= 0) continue;
+    const x1 = layout.xs[i];
+    const x2 = x1 + bw - 1;
+    const y1 = y2 - h + 1;
+    if (y1 > y2) continue;
+    if (!isBlock) {
+      R.drawFillRect(surf, x1, y1, x2, y2, 0, barColor, alpha);
+      continue;
+    }
+    let runStart = null;
+    for (let y = y1; y <= y2; y++) {
+      const row = y2 - y;
+      const lit = step > 0 && (row % step) < hatH;
+      if (lit) {
+        if (runStart == null) runStart = y;
+      } else if (runStart != null) {
+        R.drawFillRect(surf, x1, runStart, x2, y - 1, 0, barColor, alpha);
+        runStart = null;
+      }
+    }
+    if (runStart != null) {
+      R.drawFillRect(surf, x1, runStart, x2, y2, 0, barColor, alpha);
+    }
+  }
+}
+
+// 对齐 sgl_battery_construct_cb：圆角外壳 + 正极帽 + 分段电芯。百分比画在外壳下方。
+function drawBattery(surf, R, w) {
+  const alpha = w.alpha != null ? w.alpha : 200;
+  const level = Math.min(100, Math.max(0, w.level != null ? Number(w.level) : (w.value != null ? Number(w.value) : 100)));
+  const vert = w.vertical != null ? !!w.vertical : true;
+  const low = R.hexToColor(w.lowColor || '#ef4444');
+  const med = R.hexToColor(w.mediumColor || '#f59e0b');
+  const high = R.hexToColor(w.highColor || '#22c55e');
+  const levelCol = level <= 20 ? low : (level <= 50 ? med : high);
+  const rawFill = w.fillColor || '';
+  const fc = (rawFill && String(rawFill).trim()) ? R.hexToColor(rawFill) : levelCol;
+  const border = R.hexToColor(w.borderColor || '#808080');
+  let cells = w.cells != null ? Number(w.cells) : 10;
+  if (!cells || cells < 1) cells = 1;
+  if (cells > 32) cells = 32;
+  const showPct = !!w.showPercentage;
+  const fontH = showPct ? ((Number(w.fontSize) || 14) + 2) : 0;
+  const bx1 = 0;
+  const by1 = 0;
+  const bx2 = w.width - 1;
+  const by2 = w.height - 1 - fontH;
+  const bw = bx2 - bx1;
+  const bh = by2 - by1;
+  if (bw <= 0 || bh <= 0) return { label: null };
+
+  const capLen = vert ? Math.max(Math.trunc(bh / 28), 2) : Math.max(Math.trunc(bw / 28), 2);
+  const capCross = vert ? Math.max(Math.trunc(bw / 3), 4) : Math.max(Math.trunc(bh / 3), 4);
+  const shell = vert
+    ? { x1: bx1, y1: by1 + capLen, x2: bx2, y2: by2 }
+    : { x1: bx1, y1: by1, x2: bx2 - capLen, y2: by2 };
+  const sw = shell.x2 - shell.x1;
+  const sh = shell.y2 - shell.y1;
+  const shellR = Math.max(Math.trunc(Math.min(sw, sh) / 6), 2);
+  R.drawFillRectBorder(surf, shell.x1, shell.y1, shell.x2, shell.y2, shellR, border, 2, alpha);
+  if (vert) {
+    const cx = shell.x1 + Math.trunc((sw - capCross) / 2);
+    R.drawFillRichRect(surf, cx, by1, cx + capCross, shell.y1, 2, 2, 0, 0, border, alpha);
+  } else {
+    const cy = shell.y1 + Math.trunc((sh - capCross) / 2);
+    R.drawFillRichRect(surf, shell.x2, cy, bx2, cy + capCross, 0, 2, 0, 2, border, alpha);
+  }
+
+  const pad = Math.max(Math.trunc(Math.min(sw, sh) / 8), 2);
+  const ix1 = shell.x1 + pad;
+  const iy1 = shell.y1 + pad;
+  const ix2 = shell.x2 - pad;
+  const iy2 = shell.y2 - pad;
+  const innerRun = vert ? (iy2 - iy1) : (ix2 - ix1);
+  const innerCross = vert ? (ix2 - ix1) : (iy2 - iy1);
+  if (innerRun > 0 && innerCross > 0) {
+    const gap = Math.max(Math.trunc(innerRun / (cells * 6)), 1);
+    const sizes = splitLenAvg(innerRun, cells, gap);
+    const r = Math.max(Math.trunc(Math.min(sizes[0], innerCross) / 5), 1);
+    const lit = Math.trunc((level * cells + 50) / 100);
+    const unlitAlpha = Math.trunc(alpha * 3 / 10);
+    const white = R.SGL_COLOR_WHITE;
+    let pos = 0;
+    for (let i = 0; i < cells; i++) {
+      let c;
+      if (vert) {
+        const y2i = iy2 - pos;
+        c = { x1: ix1, y1: y2i - sizes[i], x2: ix2, y2: y2i };
+      } else {
+        const x1i = ix1 + pos;
+        c = { x1: x1i, y1: iy1, x2: x1i + sizes[i], y2: iy2 };
+      }
+      pos += sizes[i] + gap;
+      if (c.x1 >= c.x2 || c.y1 >= c.y2) continue;
+      if (i < lit) R.drawFillRect(surf, c.x1, c.y1, c.x2, c.y2, r, fc, alpha);
+      else R.drawFillRect(surf, c.x1, c.y1, c.x2, c.y2, r, white, unlitAlpha);
+    }
+  }
+  const label = showPct ? { x: bx1, y: by2 + 2, w: Math.max(1, bw), h: Math.max(1, fontH) } : null;
+  return { label };
+}
+
+const CODE128_TAB =
+  '212222222122222221121223121322131222122213122312132212221213221312231212112232122132122231113222' +
+  '123122123221223211221132221231213212223112312131311222321122321221312212322112322211212123212321' +
+  '232121111323131123131321112313132113132311211313231113231311112133112331132131113123113321133121' +
+  '313121211331231131213113213311213131311123311321331121312113312311332111314111221411431111111224' +
+  '111422121124121421141122141221112214112412122114122411142112142211241211221114413111241112134111' +
+  '111242121142121241114212124112124211411212421112421211212141214121412121111143111341131141114113' +
+  '114311411113411311113141114131311141411131211412211214211232';
+
+function _code128Encode(text, type) {
+  const src = String(text || '').slice(0, 48);
+  const values = [];
+  if (!src) return { values, modules: 0, text: '' };
+  const digits = src.length > 0 && src.length % 2 === 0 && /^[0-9]+$/.test(src);
+  const useC = type !== 1 && (type === 2 || digits);
+  if (useC && digits) {
+    values.push(105);
+    for (let i = 0; i < src.length; i += 2) values.push((src.charCodeAt(i) - 48) * 10 + (src.charCodeAt(i + 1) - 48));
+  } else {
+    for (let i = 0; i < src.length; i++) {
+      const c = src.charCodeAt(i);
+      if (c < 32 || c > 127) return { values: [], modules: 0, text: src };
+    }
+    values.push(104);
+    for (let i = 0; i < src.length; i++) values.push(src.charCodeAt(i) - 32);
+  }
+  let sum = values[0];
+  for (let i = 1; i < values.length; i++) sum += i * values[i];
+  values.push(sum % 103);
+  return { values, modules: values.length * 11 + 13, text: src };
+}
+
+function _calDays(year, month) {
+  const days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (month === 2 && ((year % 4 === 0 && year % 100 !== 0) || year % 400 === 0)) return 29;
+  return days[month - 1];
+}
+
+function _calWeekday(year, month) {
+  const t = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4];
+  let y = year;
+  if (month < 3) y -= 1;
+  return (y + Math.trunc(y / 4) - Math.trunc(y / 100) + Math.trunc(y / 400) + t[month - 1] + 1) % 7;
+}
+
+function _normMonth(year, month) {
+  while (month < 1) { month += 12; year -= 1; }
+  while (month > 12) { month -= 12; year += 1; }
+  return { year, month };
+}
+
+function _designerOverlays(surf, w) {
+  const type = w.type;
+  const W = Math.max(1, w.width | 0);
+  const H = Math.max(1, w.height | 0);
+  const alpha = w.alpha != null ? w.alpha : 255;
+  const fontSize = w.fontSize || 14;
+  const fontFamily = w.fontFamily || '';
+  const overlays = [];
+  const ov = (text, color, x, y, tw, th, align) => {
+    if (text == null || text === '') return;
+    overlays.push({ text: String(text), color, fontSize, fontFamily, align: align || 'CENTER', x, y, w: tw, h: th });
+  };
+
+  if (type === 'calendar') {
+    const year = w.year || 2026;
+    const month = w.month || 12;
+    const selDay = w.day || 0;
+    const todayY = w.todayYear || year;
+    const todayM = w.todayMonth || month;
+    const todayD = w.todayDay || 0;
+    const bg = hexToColor(w.bgColor || '#FFFFFF');
+    const text = w.textColor || '#000000';
+    const week = w.weekdayColor || '#000000';
+    const other = w.otherMonthColor || '#AAAAAA';
+    const hi = hexToColor(w.highlightColor || '#0078D7');
+    const selText = w.selTextColor || '#FFFFFF';
+    const headH = fontSize + 8;
+    const weekH = fontSize + 4;
+    const cellW = Math.trunc(W / 7);
+    const cellH = Math.trunc((H - headH - weekH) / 6);
+    drawFillRect(surf, 0, 0, W - 1, H - 1, 0, bg, alpha);
+    ov(`${year}-${String(month).padStart(2, '0')}`, text, 0, 4, W, fontSize, 'CENTER');
+    const aw = Math.trunc(headH / 4);
+    const cy = Math.trunc(headH / 2);
+    drawLine(surf, 6 + aw, cy - aw, 6, cy, 2, hi, alpha);
+    drawLine(surf, 6, cy, 6 + aw, cy + aw, 2, hi, alpha);
+    drawLine(surf, W - 7 - aw, cy - aw, W - 7, cy, 2, hi, alpha);
+    drawLine(surf, W - 7, cy, W - 7 - aw, cy + aw, 2, hi, alpha);
+    const names = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+    for (let i = 0; i < 7; i++) ov(names[i], week, i * cellW, headH + 2, cellW, fontSize, 'CENTER');
+    const firstCol = (_calWeekday(year, month) + 6) % 7;
+    const dim = _calDays(year, month);
+    const prev = _normMonth(year, month - 1);
+    const prevDim = _calDays(prev.year, prev.month);
+    for (let i = 0; i < 42; i++) {
+      const col = i % 7;
+      const row = Math.trunc(i / 7);
+      let d = i - firstCol + 1;
+      let inMonth = true;
+      if (d < 1) { d += prevDim; inMonth = false; }
+      else if (d > dim) { d -= dim; inMonth = false; }
+      const x1 = col * cellW;
+      const y1 = headH + weekH + row * cellH;
+      const cx = x1 + Math.trunc((cellW - 1) / 2);
+      const cyCell = y1 + Math.trunc((cellH - 1) / 2);
+      let radius = Math.trunc(Math.min(cellW, cellH) / 2) - 2;
+      if (radius < 2) radius = 2;
+      const selected = inMonth && d === selDay;
+      const today = todayD && d === todayD && ((inMonth && todayY === year && todayM === month) || !inMonth);
+      if (selected) drawFillCircle(surf, cx, cyCell, radius, hi, alpha);
+      else if (today && inMonth && todayY === year && todayM === month) drawFillCircleBorder(surf, cx, cyCell, radius, hi, 2, alpha);
+      ov(String(d), selected ? selText : (inMonth ? text : other), x1, cyCell - Math.trunc(fontSize / 2), cellW, fontSize, 'CENTER');
+    }
+  } else if (type === 'barcode') {
+    const bg = hexToColor(w.bgColor || '#FFFFFF');
+    const bar = hexToColor(w.barColor || '#000000');
+    drawFillRect(surf, 0, 0, W - 1, H - 1, w.radius || 0, bg, alpha);
+    const quiet = w.quietZone != null ? w.quietZone : 10;
+    const enc = _code128Encode(w.text || w.qrText || '', Number(w.barcodeType) || 0);
+    const modules = enc.modules + quiet * 2;
+    if (modules > 0) {
+      const textOn = w.showText !== false;
+      const textH = textOn ? fontSize + 2 : 0;
+      let barH = w.barHeight ? Math.min(w.barHeight, H - textH) : H - textH;
+      if (barH < 1) barH = 1;
+      let module = w.moduleWidth || 0;
+      const moduleMax = w.moduleMax != null ? w.moduleMax : 3;
+      if (!module) module = Math.min(moduleMax, Math.trunc(W / modules));
+      while (module > 1 && module * modules > W) module--;
+      if (module < 1) module = 1;
+      const width = module * modules;
+      let x = Math.trunc((W - width) / 2);
+      if (Number(w.alignMode) === 1) x = 0;
+      else if (Number(w.alignMode) === 2) x = W - width;
+      let cursor = x + module * quiet;
+      const drawPat = (pat) => {
+        for (let i = 0; i < pat.length; i++) {
+          const ww = (pat.charCodeAt(i) - 48) * module;
+          if ((i & 1) === 0) drawFillRect(surf, cursor, 0, cursor + ww - 1, barH - 1, 0, bar, alpha);
+          cursor += ww;
+        }
+      };
+      for (const v of enc.values) drawPat(CODE128_TAB.slice(v * 6, v * 6 + 6));
+      drawPat('2331112');
+      if (textOn) ov(enc.text, w.barColor || '#000000', 0, barH + 2, W, fontSize, 'CENTER');
+    }
+  } else if (type === 'digitalclock') {
+    const card = hexToColor(w.cardColor || '#18181A');
+    const seam = colorMixer(hexToColor('#48484A'), card, 112);
+    let gap = Math.max(2, Math.trunc(H / 18));
+    let colonW = Math.max(gap * 3, Math.trunc(H / 5));
+    let cardW = Math.trunc((W - 2 * colonW - 7 * gap) / 6);
+    if (cardW < 4) { gap = 1; colonW = 3; cardW = Math.trunc((W - 13) / 6); }
+    const maxR = Math.trunc(Math.min(cardW, H) / 2);
+    const radius = (w.radius == null || w.radius < 0)
+      ? Math.max(1, Math.trunc(Math.min(cardW, H) / 14))
+      : Math.max(0, Math.min(w.radius, maxR));
+    const used = 6 * cardW + 2 * colonW + 7 * gap;
+    let x = Math.trunc((W - used) / 2);
+    const digits = [
+      Math.trunc((w.hour || 0) / 10), (w.hour || 0) % 10,
+      Math.trunc((w.minute || 0) / 10), (w.minute || 0) % 10,
+      Math.trunc((w.second || 0) / 10), (w.second || 0) % 10
+    ];
+    const dotR = Math.max(1, Math.min(Math.trunc(H / 32), Math.trunc((colonW - 2) / 2)));
+    for (let i = 0; i < 6; i++) {
+      drawFillRect(surf, x, 0, x + cardW - 1, H - 1, radius, card, alpha);
+      drawHLine(surf, x + 1, x + cardW - 2, Math.trunc(H / 2) - 1, 1, seam, alpha);
+      ov(String(digits[i]), w.textColor || '#FFFFFF', x, Math.trunc((H - fontSize) / 2), cardW, fontSize, 'CENTER');
+      x += cardW + gap;
+      if (i === 1 || i === 3) {
+        const cx = x + Math.trunc(colonW / 2);
+        const cy1 = Math.trunc(H * 2 / 5);
+        const cy2 = cy1 + Math.trunc(H / 5);
+        drawFillCircle(surf, cx, cy1, dotR, hexToColor(w.textColor || '#FFFFFF'), alpha);
+        drawFillCircle(surf, cx, cy2, dotR, hexToColor(w.textColor || '#FFFFFF'), alpha);
+        x += colonW + gap;
+      }
+    }
+  } else if (type === 'menu') {
+    const titleBg = hexToColor(w.titleBgColor || '#155EA0');
+    const bg = hexToColor(w.bgColor || '#FFFFFF');
+    const card = hexToColor(w.cardColor || '#E7EEF5');
+    const cardBorder = hexToColor(w.cardBorderColor || '#B6CDE1');
+    const sel = hexToColor(w.selectedColor || '#2777C4');
+    const titleH = fontSize + 6;
+    const softH = fontSize + 4;
+    const itemH = fontSize + 12;
+    let radius = w.cardRadius != null ? w.cardRadius : 4;
+    if (radius > Math.trunc((itemH - 4) / 2)) radius = Math.trunc((itemH - 4) / 2);
+    const hpad = w.cardHPad != null ? w.cardHPad : 6;
+    drawFillRect(surf, 0, 0, W - 1, H - 1, radius, titleBg, alpha);
+    drawFillRect(surf, 0, titleH, W - 1, H - softH - 1, 0, bg, alpha);
+    const items = String(w.items || '').split(/\n/).map(s => s.trim()).filter(Boolean);
+    const selected = Math.max(0, w.selectedIndex || 0);
+    items.forEach((line, i) => {
+      const y = titleH + i * itemH;
+      if (y >= H - softH) return;
+      const sub = line.endsWith('>');
+      const name = sub ? line.slice(0, -1).trim() : line;
+      const on = i === selected;
+      drawFillRect(surf, hpad, y + 2, W - 1 - hpad, y + itemH - 3, radius, on ? sel : card, alpha);
+      drawFillRectBorder(surf, hpad, y + 2, W - 1 - hpad, y + itemH - 3, radius, on ? sel : cardBorder, on ? (w.cardBorderWidth || 2) : 1, alpha);
+      ov(name, on ? (w.selTextColor || '#FFFFFF') : (w.textColor || '#000000'), hpad + radius, y + 6, W - 2 * hpad - radius - 16, fontSize, 'LEFT_MID');
+      if (sub) ov('>', on ? (w.selTextColor || '#FFFFFF') : (w.textColor || '#000000'), W - hpad - 16, y + 6, 14, fontSize, 'CENTER');
+    });
+    ov(w.titleText || '菜单', w.titleTextColor || '#FFFFFF', 6, 3, W - 48, fontSize, 'LEFT_MID');
+    if (items.length) ov(`${Math.min(selected, items.length - 1) + 1}/${items.length}`, w.titleTextColor || '#FFFFFF', W - 42, 3, 36, fontSize, 'RIGHT_MID');
+    ov('Select', w.titleTextColor || '#FFFFFF', 6, H - softH + 2, 60, fontSize, 'LEFT_MID');
+    ov('Exit', w.titleTextColor || '#FFFFFF', W - 48, H - softH + 2, 42, fontSize, 'RIGHT_MID');
+  } else if (type === 'slimlabel') {
+    if (w.bgFlag) drawFillRect(surf, 0, 0, W - 1, H - 1, w.radius || 0, hexToColor(w.bgColor || '#000000'), alpha);
+    ov(w.text || '', w.textColor || '#000000', 0, 0, W, H, w.align || 'LEFT_MID');
+  } else if (type === 'span') {
+    if (w.bgFlag) drawFillRect(surf, 0, 0, W - 1, H - 1, w.radius || 0, hexToColor(w.bgColor || '#FFFFFF'), alpha);
+    const frags = String(w.spans || '').split(/\n/).map(s => s.trim()).filter(Boolean).slice(0, 8);
+    const widths = frags.map(line => stringWidth(line.split('|')[0], fontSize));
+    const total = widths.reduce((a, b) => a + b, 0) + (w.indent || 0);
+    let x = w.indent || 0;
+    if (Number(w.spanAlign) === 1) x = Math.trunc((W - total) / 2);
+    else if (Number(w.spanAlign) === 2) x = W - total;
+    let y = 0;
+    frags.forEach((line, i) => {
+      const parts = line.split('|');
+      const text = parts[0];
+      const color = parts[1] || '#000000';
+      const bg = parts[2];
+      const tw = widths[i];
+      if (Number(w.overflow) === 1 && x + tw > W && x > (w.indent || 0)) {
+        y += fontSize + (w.lineSpace || 2);
+        x = 0;
+      }
+      if (bg) drawFillRect(surf, x, y, x + tw - 1, y + fontSize - 1, 0, hexToColor(bg), alpha);
+      ov(text, color, x, y, tw, fontSize, 'LEFT_MID');
+      x += tw;
+    });
+  } else if (type === 'table') {
+    const bg = hexToColor(w.bgColor || '#FFFFFF');
+    const header = w.header !== false;
+    const rows = String(w.tableCells || '').split(/\n/).map(r => r.split('|').map(c => c.trim())).filter(r => r.some(c => c !== ''));
+    const cols = Math.max(1, ...rows.map(r => r.length), 1);
+    const border = w.borderWidth != null ? w.borderWidth : 1;
+    drawRect(surf, 0, 0, W - 1, H - 1, {
+      alpha, border, border_alpha: alpha, border_mask: 0,
+      color: bg, border_color: hexToColor(w.borderColor || '#000000'), radius: w.radius || 0
+    });
+    const rowH = w.rowHeight || (fontSize + 6);
+    const colW = Math.trunc((W - border * 2) / cols);
+    const line = hexToColor(w.lineColor || '#7F7F7F');
+    const lineW = w.gridWidth != null ? w.gridWidth : 1;
+    const sel = w.selectedRow != null ? Number(w.selectedRow) : -1;
+    rows.forEach((row, ri) => {
+      const y = border + ri * rowH;
+      if (y >= H - border) return;
+      if (header && ri === 0) drawFillRect(surf, border, y, W - 1 - border, y + rowH - 1, 0, hexToColor(w.headerColor || '#CFCFCF'), alpha);
+      else if (ri === sel) drawFillRect(surf, border, y, W - 1 - border, y + rowH - 1, 0, hexToColor(w.selectedColor || '#7F7F7F'), alpha);
+      else if (w.zebra && ((header ? ri - 1 : ri) & 1)) drawFillRect(surf, border, y, W - 1 - border, y + rowH - 1, 0, colorMixer(line, bg, 28), alpha);
+      for (let c = 0; c < cols; c++) {
+        const fg = ri === sel ? (w.selTextColor || '#FFFFFF') : (w.textColor || '#000000');
+        ov(row[c] || '', fg, border + c * colW + (w.cellPadding || 4), y + 3, colW - (w.cellPadding || 4) * 2, fontSize, 'LEFT_MID');
+        if (lineW && c > 0) drawFillRect(surf, border + c * colW, border, border + c * colW + lineW - 1, H - 1 - border, 0, line, alpha);
+      }
+      if (lineW && ri > 0) drawFillRect(surf, border, y, W - 1 - border, y + lineW - 1, 0, line, alpha);
+    });
+  } else if (type === 'toast') {
+    const radius = Math.min(w.radius != null ? w.radius : 100, Math.trunc(H / 2));
+    drawFillRect(surf, 0, 0, W - 1, H - 1, radius, hexToColor(w.bgColor || '#323232'), alpha);
+    ov(w.text || 'Toast', w.textColor || '#FFFFFF', 0, 0, W, H, 'CENTER');
+  } else if (type === 'winslate') {
+    const titleH = w.titleHeight || 20;
+    const body = hexToColor(w.bodyColor || '#F2F2F2');
+    const title = hexToColor(w.titleBgColor || '#FFFFFF');
+    const border = hexToColor(w.borderColor || '#CCCCCC');
+    const borderW = w.borderWidth != null ? w.borderWidth : 1;
+    drawFillRect(surf, 0, 0, W - 1, H - 1, 0, body, alpha);
+    drawFillRect(surf, 0, 0, W - 1, titleH, 0, title, alpha);
+    if (borderW) drawFillRectBorder(surf, 0, 0, W - 1, H - 1, 0, border, borderW, alpha);
+    const btnH = titleH - 4;
+    const btnW = titleH;
+    const top = Math.trunc((titleH - btnH) / 2);
+    const glyph = hexToColor('#1A1A1A');
+    const closeX2 = W - 1 - borderW - 1;
+    const closeX1 = closeX2 - btnW + 1;
+    const maxX2 = closeX1 - 2;
+    const maxX1 = maxX2 - btnW + 1;
+    const minX2 = maxX1 - 2;
+    const minX1 = minX2 - btnW + 1;
+    drawFillRect(surf, closeX1, top, closeX2, top + btnH - 1, 0, hexToColor('#E81123'), alpha);
+    const g = (x1, y1, x2, y2, color) => drawLine(surf, x1, y1, x2, y2, 1, color, alpha);
+    const midY = top + Math.trunc(btnH / 2);
+    g(minX1 + 6, midY, minX2 - 6, midY, glyph);
+    g(maxX1 + 6, top + 5, maxX2 - 6, top + 5, glyph);
+    g(maxX1 + 6, top + 5, maxX1 + 6, top + btnH - 6, glyph);
+    g(maxX2 - 6, top + 5, maxX2 - 6, top + btnH - 6, glyph);
+    g(maxX1 + 6, top + btnH - 6, maxX2 - 6, top + btnH - 6, glyph);
+    g(closeX1 + 6, top + 5, closeX2 - 6, top + btnH - 6, hexToColor('#FFFFFF'));
+    g(closeX2 - 6, top + 5, closeX1 + 6, top + btnH - 6, hexToColor('#FFFFFF'));
+    ov(w.titleText || 'Window', w.titleTextColor || '#1A1A1A', 8, 0, Math.max(0, minX1 - 10), titleH, 'LEFT_MID');
+  }
+  return overlays;
+}
+
 const SGLRenderer = {
   // 颜色
   hexToColor,
@@ -5001,6 +5546,9 @@ const SGLRenderer = {
   drawQrcode,
   // SGL chart 渲染（严格移植 sgl_piechart.c / sgl_linechart.c / sgl_barchart.c）
   drawChart,
+  drawSpectrumBars,
+  drawBattery,
+  drawDesignerWidget: _designerOverlays,
   DROPDOWN_ICON,
   CHECKBOX_UNCHECKED_ICON,
   CHECKBOX_CHECKED_ICON,

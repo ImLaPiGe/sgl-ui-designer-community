@@ -3098,132 +3098,41 @@ function renderPreviewWidget(el, w, z, renderSize, page) {
     }
 
     case 'battery': {
-      // 严格对齐 sgl_battery.c :: sgl_battery_construct_cb
       const { surf, R } = createWidgetCanvas(el, w, z);
       el.style.opacity = 1;
-      const alpha = w.alpha != null ? w.alpha : 140;
       const bLevel = Math.min(100, Math.max(0,
         getRuntimeValue(w, 'level', 'level') != null
           ? getRuntimeValue(w, 'level', 'level')
           : (w.value != null ? w.value : 100)));
-      const bVert = w.vertical != null ? w.vertical : true;
-      const bLowCol = w.lowColor || '#E74C3C';
-      const bMedCol = w.mediumColor || '#F39C12';
-      const bHighCol = w.highColor || '#2ECC71';
-      const levelCol = bLevel < 20 ? bLowCol : (bLevel < 50 ? bMedCol : bHighCol);
-      const rawFill = w.fillColor || '';
-      const bFillCol = (rawFill && String(rawFill).trim()) ? rawFill : levelCol;
-      const bBorderCol = w.borderColor || '#B4B4B4';
-      const bBgCol = w.bgColor || '#1E1E1E';
-      const bBorder = 1;
-      const bRadius = Math.max(4, 1);
-      const bPad = 3;
-      const borderColObj = R.hexToColor(bBorderCol);
-      const bgColObj = R.hexToColor(bBgCol);
-      const white = R.SGL_COLOR_WHITE;
-      const black = R.SGL_COLOR_BLACK;
-
-      const bodyX1 = bBorder;
-      const bodyY1 = bBorder;
-      const bodyX2 = w.width - 1 - bBorder;
-      const bodyY2 = w.height - 1 - bBorder;
-      const bodyW = bodyX2 - bodyX1;
-      const bodyH = bodyY2 - bodyY1;
-      const capLen = bVert ? Math.max(Math.floor(bodyH / 20), 2) : Math.max(Math.floor(bodyW / 20), 2);
-      const capThickW = bVert ? Math.floor(bodyW / 2) : Math.max(Math.floor(bodyH / 3), 4);
-      const capThickH = bVert ? Math.max(Math.floor(bodyW / 3), 4) : Math.floor(bodyH / 3);
-
-      let bx1, by1, bx2, by2;
-      if (bVert) {
-        bx1 = bodyX1; by1 = bodyY1 + capLen; bx2 = bodyX2; by2 = bodyY2;
-      } else {
-        bx1 = bodyX1; by1 = bodyY1; bx2 = bodyX2 - capLen; by2 = bodyY2;
-      }
-      const bw = bx2 - bx1;
-      const bh = by2 - by1;
-
-      R.drawFillRectBorder(surf, bx1, by1, bx2, by2, bRadius, borderColObj, 2, alpha);
-      R.drawFillRect(surf, bx1, by1, bx2, by2, bRadius, bgColObj, alpha);
-
-      if (bVert) {
-        const hlW = Math.max(Math.floor(bw / 8), 1);
-        R.drawFillRect(surf, bx1, by1, bx1 + hlW, by2, bRadius, white, Math.floor(alpha * 80 / 255));
-        const shW = Math.max(Math.floor(bw / 10), 1);
-        R.drawFillRect(surf, bx2 - shW, by1, bx2, by2, 0, black, Math.floor(alpha * 90 / 255));
-      } else {
-        const hlH = Math.max(Math.floor(bh / 8), 1);
-        R.drawFillRect(surf, bx1, by1, bx2, by1 + hlH, bRadius, white, Math.floor(alpha * 80 / 255));
-        const shH = Math.max(Math.floor(bh / 10), 1);
-        R.drawFillRect(surf, bx1, by2 - shH, bx2, by2, 0, black, Math.floor(alpha * 90 / 255));
-      }
-
-      const fillX1 = bx1 + bPad;
-      const fillY1 = by1 + bPad;
-      const fillX2 = bx2 - bPad;
-      const fillY2 = by2 - bPad;
-      const fw = fillX2 - fillX1;
-      const fh = fillY2 - fillY1;
-      if (fw > 0 && fh > 0) {
-        const fillBg = R.colorMixer(bgColObj, black, 40);
-        R.drawFillRect(surf, fillX1, fillY1, fillX2, fillY2, bRadius - 1, fillBg, alpha);
-        const fc = R.hexToColor(bFillCol);
-        if (bVert) {
-          const levelH = Math.floor(fh * Math.min(bLevel, 100) / 100);
-          if (levelH > 0) {
-            const fy1 = fillY2 - levelH;
-            R.drawFillRect(surf, fillX1, fy1, fillX2, fillY2, bRadius - 1, fc, alpha);
-            const hlW = Math.max(Math.floor(fw / 5), 2);
-            R.drawFillRect(surf, fillX1, fy1, fillX1 + hlW, fillY2, bRadius - 1, white, Math.floor(alpha * 90 / 255));
-            const shW = Math.max(Math.floor(fw / 6), 1);
-            R.drawFillRect(surf, fillX2 - shW, fy1, fillX2, fillY2, 0, black, Math.floor(alpha * 100 / 255));
-          }
-        } else {
-          const levelW = Math.floor(fw * Math.min(bLevel, 100) / 100);
-          if (levelW > 0) {
-            const fx2 = fillX1 + levelW;
-            R.drawFillRect(surf, fillX1, fillY1, fx2, fillY2, bRadius - 1, fc, alpha);
-            const hlH = Math.max(Math.floor(fh / 5), 2);
-            R.drawFillRect(surf, fillX1, fillY1, fx2, fillY1 + hlH, bRadius - 1, white, Math.floor(alpha * 90 / 255));
-            const shH = Math.max(Math.floor(fh / 6), 1);
-            R.drawFillRect(surf, fillX1, fillY2 - shH, fx2, fillY2, 0, black, Math.floor(alpha * 100 / 255));
-          }
-        }
-      }
-
-      if (bVert) {
-        const cx = bx1 + Math.floor((bw - capThickW) / 2);
-        R.drawFillRect(surf, cx - 1, by1 - capLen, cx + capThickW + 1, by1, 0, bgColObj, alpha);
-        const capCol = R.colorMixer(bgColObj, borderColObj, 180);
-        R.drawFillRect(surf, cx, by1 - capLen, cx + capThickW, by1, 2, capCol, alpha);
-        const chl = Math.max(Math.floor(capThickW / 4), 1);
-        R.drawFillRect(surf, cx, by1 - capLen, cx + chl, by1, 2, white, Math.floor(alpha * 70 / 255));
-        const csh = Math.max(Math.floor(capThickW / 5), 1);
-        R.drawFillRect(surf, cx + capThickW - csh, by1 - capLen, cx + capThickW, by1, 0, black, Math.floor(alpha * 60 / 255));
-      } else {
-        const cy = by1 + Math.floor((bh - capThickH) / 2);
-        R.drawFillRect(surf, bx2, cy - 1, bx2 + capLen, cy + capThickH + 1, 0, bgColObj, alpha);
-        const capCol = R.colorMixer(bgColObj, borderColObj, 180);
-        R.drawFillRect(surf, bx2, cy, bx2 + capLen, cy + capThickH, 2, capCol, alpha);
-        const chl = Math.max(Math.floor(capThickH / 4), 1);
-        R.drawFillRect(surf, bx2, cy, bx2 + capLen, cy + chl, 2, white, Math.floor(alpha * 70 / 255));
-        const csh = Math.max(Math.floor(capThickH / 5), 1);
-        R.drawFillRect(surf, bx2, cy + capThickH - csh, bx2 + capLen, cy + capThickH, 0, black, Math.floor(alpha * 60 / 255));
-      }
-
+      const layout = R.drawBattery(surf, R, {
+        width: w.width,
+        height: w.height,
+        alpha: w.alpha != null ? w.alpha : 200,
+        level: bLevel,
+        vertical: w.vertical != null ? w.vertical : true,
+        cells: w.cells != null ? w.cells : 10,
+        lowColor: w.lowColor || '#EF4444',
+        mediumColor: w.mediumColor || '#F59E0B',
+        highColor: w.highColor || '#22C55E',
+        fillColor: w.fillColor || '',
+        borderColor: w.borderColor || '#808080',
+        showPercentage: !!w.showPercentage,
+        fontSize: w.fontSize || 14
+      });
       flushWidget(surf);
-      if (w.showPercentage) {
+      if (layout.label) {
         overlayText({
           text: bLevel + '%',
           color: w.textColor || '#FFFFFF',
           fontSize: w.fontSize || 14,
           fontFamily: w.fontFamily || '',
-          align: 'CENTER',
-          x: bx1, y: by1, w: bw, h: bh,
-          offX: 0, offY: 0
+          align: 'TOP_MID',
+          x: layout.label.x, y: layout.label.y, w: layout.label.w, h: layout.label.h
         });
       }
       break;
     }
+
 
     case 'dropdown': {
       // SGLRenderer 像素级渲染：头部矩形 + 4bpp 箭头位图 + 选中项文本
@@ -3511,20 +3420,20 @@ function renderPreviewWidget(el, w, z, renderSize, page) {
       }
       break;
     }
-    case 'viewlist': {
-      // SGLRenderer 像素级渲染：背景矩形 + 边框
+    case 'calendar':
+    case 'barcode':
+    case 'digitalclock':
+    case 'menu':
+    case 'slimlabel':
+    case 'span':
+    case 'table':
+    case 'toast':
+    case 'winslate': {
       const { surf, R } = createWidgetCanvas(el, w, z);
       el.style.opacity = 1;
-      const alpha = w.alpha != null ? w.alpha : 255;
-      const radius = w.radius != null ? w.radius : 4;
-      const borderW = w.borderWidth != null ? w.borderWidth : 1;
-      R.drawRect(surf, 0, 0, w.width - 1, w.height - 1, {
-        alpha: alpha, border: borderW, border_alpha: alpha, border_mask: 0,
-        color: R.hexToColor(w.bgColor || '#1e1e2e'),
-        border_color: R.hexToColor(w.borderColor || '#3d3d5c'),
-        radius: radius
-      });
+      const overlays = R.drawDesignerWidget(surf, w);
       flushWidget(surf);
+      overlays.forEach(o => overlayText(o));
       break;
     }
 
@@ -3763,7 +3672,7 @@ function renderPreviewWidget(el, w, z, renderSize, page) {
       const boxBorderCol = R.hexToColor(w.borderColor || '#000000'); // SGL_THEME_BORDER_COLOR
       const boxBorderW = w.borderWidth != null ? w.borderWidth : 1; // SGL box 默认 border=1
       const boxRadius = w.radius != null ? w.radius : 0;
-      const boxScrollColor = R.hexToColor(w.scrollColor || '#C8C8C8'); // SGL_THEME_SCROLL_FG_COLOR
+      const boxScrollColor = R.hexToColor(w.scrollbarColor || w.scrollColor || '#C8C8C8');
       const showV = w.showVScrollbar != null ? w.showVScrollbar : 1;
       const showH = w.showHScrollbar != null ? w.showHScrollbar : 1;
       const scrollEnable = w.scrollEnable != null ? w.scrollEnable : 1;
@@ -3953,7 +3862,9 @@ function renderPreviewWidget(el, w, z, renderSize, page) {
       const kbBtnCol = R.hexToColor(w.btnColor || '#404040');
       const kbBtnBorderCol = R.hexToColor(w.btnBorderColor || '#000000');
       const kbBtnBorderW = w.btnBorderWidth != null ? w.btnBorderWidth : 0;
-      const kbBtnBorderAlpha = w.btnBorderAlpha != null ? w.btnBorderAlpha : 255;
+      const kbBtnAlpha = w.btnAlpha != null ? w.btnAlpha : 255;
+      const kbBtnMainAlpha = w.btnMainAlpha != null ? w.btnMainAlpha : kbBtnAlpha;
+      const kbBtnBorderAlpha = w.btnBorderAlpha != null ? w.btnBorderAlpha : kbBtnAlpha;
       const kbTextCol = R.hexToColor(w.textColor || '#000000');
       const kbFontSize = w.fontSize || 14;
       const kbFontBpp = w.fontBpp != null ? w.fontBpp : 4;
@@ -4001,7 +3912,7 @@ function renderPreviewWidget(el, w, z, renderSize, page) {
 
           // 画按键矩形
           R.drawRect(surf, btnX1, btnY1, btnX2, btnY2, {
-            alpha: alpha, border: kbBtnBorderW, border_alpha: Math.min(alpha, kbBtnBorderAlpha), border_mask: 0,
+            alpha: kbBtnMainAlpha, border: kbBtnBorderW, border_alpha: kbBtnBorderAlpha, border_mask: 0,
             color: kbBtnCol, border_color: kbBtnBorderCol, radius: kbBtnRadius
           });
 
@@ -4061,7 +3972,7 @@ function renderPreviewWidget(el, w, z, renderSize, page) {
 
     case 'scope': {
       // 对齐 sgl_scope.c :: sgl_scope_construct_cb
-      // 背景/边框 alpha=255；网格 alpha 固定 90；波形用 scope.alpha；每列竖线连接
+      // 背景/边框 alpha=255；网格 alpha 固定 128；波形用 scope.alpha；线宽向两侧扩展
       const { surf, R } = createWidgetCanvas(el, w, z);
       el.style.opacity = 1;
       const waveAlpha = w.alpha != null ? w.alpha : 255;
@@ -4069,7 +3980,8 @@ function renderPreviewWidget(el, w, z, renderSize, page) {
       const scBorderCol = R.hexToColor(w.borderColor || '#000000');
       const scBorderW = w.borderWidth != null ? w.borderWidth : 1;
       const scGridCol = R.hexToColor(w.gridColor || '#808080');
-      const scGridAlpha = 90; // SGL_SCOPE_GRID_ALPHA
+      const scGridAlpha = 128; // SGL_SCOPE_GRID_ALPHA
+      const scGridDashed = w.gridDashed != null ? !!w.gridDashed : (Number(w.gridLine) === 1);
       const scVMin = Number(w.vMin != null ? w.vMin : (w.rangeMin != null ? w.rangeMin : -32768));
       const scVMax = Number(w.vMax != null ? w.vMax : (w.rangeMax != null ? w.rangeMax : 32767));
       const bodyW = w.width, bodyH = w.height;
@@ -4093,8 +4005,13 @@ function renderPreviewWidget(el, w, z, renderSize, page) {
       for (let g = 1; g < 4; g++) {
         const xPos = plotX1 + Math.trunc(cap * g / 4);
         const yPos = plotY1 + Math.trunc(plotH * g / 4);
-        R.drawVLine(surf, xPos, plotY1, plotY2, 1, scGridCol, scGridAlpha);
-        R.drawHLine(surf, plotX1, plotX2, yPos, 1, scGridCol, scGridAlpha);
+        if (scGridDashed) {
+          R.drawDashedLine(surf, xPos, plotY1, xPos, plotY2, 3, 3, scGridCol, scGridAlpha);
+          R.drawDashedLine(surf, plotX1, yPos, plotX2, yPos, 3, 3, scGridCol, scGridAlpha);
+        } else {
+          R.drawVLine(surf, xPos, plotY1, plotY2, 1, scGridCol, scGridAlpha);
+          R.drawHLine(surf, plotX1, plotX2, yPos, 1, scGridCol, scGridAlpha);
+        }
       }
 
       const span = scVMax - scVMin;
@@ -4115,6 +4032,9 @@ function renderPreviewWidget(el, w, z, renderSize, page) {
       const chCols = chColStr.split(';').map(s => s.trim()).filter(s => s);
       const defaultChCols = ['#00FF00', '#FF0000', '#0000FF', '#FFFF00'];
       const chCount = Math.max(1, Math.min(4, Number(w.channelCount) || 1));
+      const scWaveW = Math.max(1, Number(w.waveformWidth) || 1);
+      const scLwLo = Math.floor((scWaveW - 1) / 2);
+      const scLwHi = Math.floor(scWaveW / 2);
       const demoPts = scopeWaveBuffers.get(w.id);
 
       for (let ch = 0; ch < chCount; ch++) {
@@ -4135,7 +4055,9 @@ function renderPreviewWidget(el, w, z, renderSize, page) {
           const y = mapY(v);
           const x = plotX1 + sc;
           if (prevY == null) prevY = y;
-          R.drawVLine(surf, x, Math.min(prevY, y), Math.max(prevY, y), 1, col, waveAlpha);
+          const lo = Math.min(prevY, y) - scLwLo;
+          const hi = Math.max(prevY, y) + scLwHi;
+          R.drawVLine(surf, x, lo, hi, 1, col, waveAlpha);
           prevY = y;
         }
       }
@@ -4144,26 +4066,15 @@ function renderPreviewWidget(el, w, z, renderSize, page) {
     }
 
     case 'spectrum': {
-      // SGL spectrum: 严格移植自 sgl_spectrum.c
-      // bar_width = obj_width / (bar_num + 1)
-      // BAR 模式: rect.y1 = y2 - bar_value[i], 连续填充
-      // BLOCK 模式: 每隔 (bar_hat_height + 1) 像素画一个 block
-      // HAT 模式: rect_hat.y1 = min(y2 - bar_hat[i], rect.y1 - bar_hat_height)
-      // bar 间距: rect.x1 += (bar_width + 1)
       const { surf, R } = createWidgetCanvas(el, w, z);
       el.style.opacity = 1;
       const alpha = w.alpha != null ? w.alpha : 255;
-      const spBarCol = R.hexToColor(w.barColor || '#000000'); // SGL: SGL_THEME_BG_COLOR
-      const spHatCol = R.hexToColor(w.barHatColor || '#808080'); // SGL: mixer(黑, 白, 128)
+      const spBarCol = R.hexToColor(w.barColor || '#000000');
       const spHatH = w.barHatHeight != null ? w.barHatHeight : 3;
-      // mode: 1=BAR, 2=BLOCK, 5=BAR_HAT, 6=BLOCK_HAT
-      const spMode = w.barMode != null ? w.barMode : 2; // SGL 默认 BLOCK
-      const hasHat = (spMode & 4) !== 0;
-      const isBlock = (spMode & 2) !== 0;
-      const isBar = (spMode & 1) !== 0;
-      const bodyW = w.width, bodyH = w.height;
+      const spMode = w.barMode != null ? w.barMode : 2;
+      const spGap = w.barGap != null ? w.barGap : 4;
+      const bodyH = w.height;
 
-      // 解析 barValues（; 分隔的 0-100 百分比值）；演示模式下优先用运行时抖动值
       const runtimeBars = getRuntimeValue(w, 'barValues', null);
       const valStr = w.barValues || '';
       let vals = Array.isArray(runtimeBars)
@@ -4171,53 +4082,17 @@ function renderPreviewWidget(el, w, z, renderSize, page) {
         : (valStr ? valStr.split(';').map(s => parseFloat(s.trim())).filter(v => !isNaN(v)) : []);
       let n = w.barNum && w.barNum > 0 ? w.barNum : vals.length;
       if (n <= 0) n = 12;
+      n = Math.min(64, n);
       while (vals.length < n) vals.push(20 + (vals.length * 13) % 70);
-
-      // bar_width = obj_width / (bar_num + 1)
-      const barW = Math.max(1, Math.floor(bodyW / (n + 1)));
-      // hat 值 (峰值跟随), 简化为 0
-      const hatVals = new Array(n).fill(0);
-
-      // SGL: rect.x1 = obj->coords.x1, rect.y2 = obj->coords.y2
-      let rectX1 = 0;
-      const objY2 = bodyH - 1;
-
-      if (isBar) {
-        // BAR 模式: 连续填充
-        for (let i = 0; i < n; i++) {
-          const v = Math.max(0, Math.min(100, vals[i] || 0));
-          const bh = Math.max(0, Math.round(bodyH * v / 100));
-          const rectX2 = rectX1 + barW - 1;
-          const rectY1 = objY2 - bh;
-          R.drawFillRect(surf, rectX1, rectY1, rectX2, objY2, 0, spBarCol, alpha);
-          if (hasHat) {
-            const hatY1 = Math.min(objY2 - hatVals[i], rectY1 - spHatH);
-            const hatY2 = hatY1 + spHatH - 1;
-            R.drawFillRect(surf, rectX1, hatY1, rectX2, hatY2, 0, spHatCol, alpha);
-          }
-          rectX1 += (barW + 1);
-        }
-      } else if (isBlock) {
-        // BLOCK 模式: 每隔 (bar_hat_height + 1) 像素画一个 block
-        for (let i = 0; i < n; i++) {
-          const v = Math.max(0, Math.min(100, vals[i] || 0));
-          const bh = Math.max(0, Math.round(bodyH * v / 100));
-          const pos = objY2 - bh;
-          const rectX2 = rectX1 + barW - 1;
-          let lastRectY1 = objY2;
-          for (let curY2 = objY2; curY2 > pos; curY2 -= (spHatH + 1)) {
-            const curY1 = curY2 - spHatH + 1;
-            R.drawFillRect(surf, rectX1, curY1, rectX2, curY2, 0, spBarCol, alpha);
-            lastRectY1 = curY1;
-          }
-          if (hasHat) {
-            const hatY1 = Math.min(objY2 - hatVals[i], lastRectY1 - spHatH);
-            const hatY2 = hatY1 + spHatH - 1;
-            R.drawFillRect(surf, rectX1, hatY1, rectX2, hatY2, 0, spHatCol, alpha);
-          }
-          rectX1 += (barW + 1);
-        }
+      const valuesPx = [];
+      for (let i = 0; i < n; i++) {
+        const v = Math.max(0, Math.min(100, vals[i] || 0));
+        valuesPx.push(Math.max(0, Math.round(bodyH * v / 100)));
       }
+      R.drawSpectrumBars(surf, R, {
+        width: w.width, height: bodyH, count: n, gap: spGap,
+        valuesPx, mode: spMode, barColor: spBarCol, hatHeight: spHatH, alpha
+      });
       flushWidget(surf);
       break;
     }
@@ -4233,7 +4108,7 @@ function renderPreviewWidget(el, w, z, renderSize, page) {
       const qrScale = w.scale || 4;
       const qrZone = w.zone != null ? w.zone : 1;
       const qrCellRadius = w.cellRadius || 0;
-      const qrObjRadius = w.radius || 0;
+      const qrObjRadius = w.logoRadius != null ? w.logoRadius : (w.radius || 0);
       const qrBgCol = R.hexToColor(w.bgColor || '#ffffff');
       const qrCellCol = R.hexToColor(w.cellColor || '#000000');
       const qrLogoPath = w.logo || '';
@@ -4298,34 +4173,6 @@ function renderPreviewWidget(el, w, z, renderSize, page) {
           fontFamily: o.fontFamily, x: o.x, y: o.y
         });
       }
-      break;
-    }
-
-    case 'canvas': {
-      // SGLRenderer 像素级渲染：背景 + 边框 + 网格线
-      const { surf, R } = createWidgetCanvas(el, w, z);
-      el.style.opacity = 1;
-      const alpha = w.alpha != null ? w.alpha : 255;
-      const cvBg = R.hexToColor(w.bgColor || '#1e1e2e');
-      const cvBorderCol = R.hexToColor(w.borderColor || '#3d3d5c');
-      const cvBorderW = w.borderWidth != null ? w.borderWidth : 1;
-      const cvRadius = w.radius != null ? w.radius : 4;
-      const cvGridCol = R.hexToColor(w.color || '#8b5cf6');
-      // 背景 + 边框
-      R.drawRect(surf, 0, 0, w.width - 1, w.height - 1, {
-        alpha: alpha, border: cvBorderW, border_alpha: alpha, border_mask: 0,
-        color: cvBg, border_color: cvBorderCol, radius: cvRadius
-      });
-      // 网格线（透明度 0.1 ≈ 26）
-      const gridAlpha = Math.round(alpha * 0.1);
-      const step = 10;
-      for (let x = step; x < w.width; x += step) {
-        R.drawVLine(surf, x, 0, w.height - 1, 1, cvGridCol, gridAlpha);
-      }
-      for (let y = step; y < w.height; y += step) {
-        R.drawHLine(surf, 0, w.width - 1, y, 1, cvGridCol, gridAlpha);
-      }
-      flushWidget(surf);
       break;
     }
 

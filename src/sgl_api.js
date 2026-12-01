@@ -308,7 +308,7 @@ export const SGL_WIDGET_TYPES = [
     icon: '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>',
     category: 'text',
     defaultSize: [160, 30],
-    properties: ['text', 'textColor', 'bgColor', 'bgTransparent', 'radius', 'fontSize', 'fontFamily', 'fontBpp', 'fontGlyphExtra', 'fontIncludeAscii', 'fontGlyphRanges', 'fontSpacing', 'fontSmartMono', 'alpha', 'edgeMargin', 'lineMargin', 'locked']
+    properties: ['text', 'textColor', 'bgColor', 'bgTransparent', 'radius', 'fontSize', 'fontFamily', 'fontBpp', 'fontGlyphExtra', 'fontIncludeAscii', 'fontGlyphRanges', 'fontSpacing', 'fontSmartMono', 'alpha', 'lineMargin', 'locked']
   },
   {
     type: 'textlist',
@@ -350,7 +350,7 @@ export const SGL_WIDGET_TYPES = [
     icon: '<svg viewBox="0 0 24 24"><line x1="4" y1="18" x2="4" y2="10"/><line x1="8" y1="18" x2="8" y2="6"/><line x1="12" y1="18" x2="12" y2="8"/><line x1="16" y1="18" x2="16" y2="4"/><line x1="20" y1="18" x2="20" y2="12"/></svg>',
     category: 'display',
     defaultSize: [160, 60],
-    properties: ['barColor', 'barHatColor', 'barNum', 'barMode', 'barHatHeight', 'barValues', 'alpha', 'locked']
+    properties: ['barColor', 'barHatColor', 'barNum', 'barMode', 'barHatHeight', 'barGap', 'barValues', 'alpha', 'locked']
   },
   {
     type: 'battery',
@@ -358,7 +358,7 @@ export const SGL_WIDGET_TYPES = [
     icon: '<svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="2"/><rect x="5" y="9" width="10" height="6" rx="1"/><line x1="22" y1="10" x2="22" y2="14"/></svg>',
     category: 'display',
     defaultSize: [60, 30],
-    properties: ['level', 'fillColor', 'lowColor', 'mediumColor', 'highColor', 'bgColor', 'borderColor', 'vertical', 'charging', 'chargingColor', 'showPercentage', 'textColor', 'fontSize', 'fontFamily', 'fontBpp', 'fontGlyphExtra', 'fontIncludeAscii', 'fontGlyphRanges', 'fontSpacing', 'fontSmartMono', 'alpha', 'locked']
+    properties: ['level', 'cells', 'fillColor', 'lowColor', 'mediumColor', 'highColor', 'bgColor', 'borderColor', 'vertical', 'charging', 'chargingColor', 'showPercentage', 'textColor', 'fontSize', 'fontFamily', 'fontBpp', 'fontGlyphExtra', 'fontIncludeAscii', 'fontGlyphRanges', 'fontSpacing', 'fontSmartMono', 'alpha', 'locked']
   },
   {
     type: 'led',
@@ -385,14 +385,6 @@ export const SGL_WIDGET_TYPES = [
     category: 'special',
     defaultSize: [240, 160],
     properties: ['titleText', 'titleTextColor', 'msgText', 'msgColor', 'leftBtnText', 'leftBtnColor', 'leftBtnTextColor', 'rightBtnText', 'rightBtnColor', 'rightBtnTextColor', 'bgColor', 'borderColor', 'borderWidth', 'radius', 'titleHeight', 'msgOffsetX', 'msgOffsetY', 'msgLineMargin', 'mainAlpha', 'borderAlpha', 'pixmap', 'pixmapFormat', 'exitAnswer', 'fontSize', 'fontFamily', 'fontBpp', 'fontGlyphExtra', 'fontIncludeAscii', 'fontGlyphRanges', 'fontSpacing', 'fontSmartMono', 'alpha', 'locked']
-  },
-  {
-    type: 'viewlist',
-    name: '视图列表',
-    icon: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="6" rx="1"/><rect x="3" y="11" width="18" height="6" rx="1"/><rect x="3" y="19" width="18" height="2" rx="1"/></svg>',
-    category: 'display',
-    defaultSize: [160, 120],
-    properties: ['bgColor', 'borderColor', 'borderWidth', 'radius', 'itemHeight', 'itemMarginX', 'itemMarginY', 'pixmap', 'alpha', 'locked']
   },
   {
     type: 'dropdown',
@@ -464,8 +456,8 @@ export const SGL_WIDGET_TYPES = [
     icon: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><polyline points="5,12 8,8 11,14 14,10 17,12 20,12"/></svg>',
     category: 'display',
     defaultSize: [200, 120],
-    // 对齐 sgl_scope.h：无 autoScale / Y 标签 / 线宽 / 网格样式 / 最大点数
-    properties: ['channelCount', 'channelWaveformColors', 'dataBuffer', 'waveColorsBuffer', 'vMin', 'vMax', 'bgColor', 'gridColor', 'borderColor', 'borderWidth', 'alpha', 'locked']
+    // 对齐 sgl_scope.h：波形缓冲、按通道颜色/线宽、虚线网格、量程
+    properties: ['channelCount', 'channelWaveformColors', 'waveformWidth', 'dataBuffer', 'vMin', 'vMax', 'bgColor', 'gridColor', 'gridDashed', 'borderColor', 'borderWidth', 'alpha', 'locked']
   },
   {
     type: 'chart',
@@ -474,14 +466,6 @@ export const SGL_WIDGET_TYPES = [
     category: 'display',
     defaultSize: [200, 120],
     properties: ['chartType', 'bgColor', 'bgAlpha', 'borderColor', 'minValue', 'maxValue', 'autoScale', 'axisStep', 'axisTicks', 'showYLabels', 'gridColor', 'gridDashed', 'plotAreaRel', 'textColor', 'fontSize', 'fontFamily', 'fontBpp', 'fontGlyphExtra', 'fontIncludeAscii', 'fontGlyphRanges', 'fontSpacing', 'fontSmartMono', 'seriesCount', 'seriesData', 'seriesColors', 'seriesMode', 'seriesFill', 'seriesFillAlpha', 'seriesPointStyle', 'seriesLabels', 'seriesLineAlpha', 'seriesLineWidth', 'xLabels', 'barSpacing', 'categoryGap', 'orientation', 'openAnim', 'openAnimDir', 'openAnimDuration', 'startAngle', 'innerRadiusRate', 'radius', 'sliceAlpha', 'smooth', 'legendEnable', 'legendPos', 'legendDir', 'legendTextColor', 'legendAreaSize', 'legendAlpha', 'legendBoxSize', 'legendPadding', 'legendItemGap', 'legendBg', 'legendBgColor', 'legendBorderColor', 'sliceCount', 'sliceValues', 'sliceColors', 'sliceLabels', 'alpha', 'locked']
-  },
-  {
-    type: 'canvas',
-    name: '画布',
-    icon: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="7" y1="7" x2="17" y2="7"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="7" y1="17" x2="12" y2="17"/></svg>',
-    category: 'special',
-    defaultSize: [200, 150],
-    properties: ['painterCb', 'privateData', 'locked']
   },
   {
     type: '2dball',
@@ -554,6 +538,78 @@ export const SGL_WIDGET_TYPES = [
     category: 'text',
     defaultSize: [120, 24],
     properties: ['text', 'textColor', 'bgColor', 'bgFlag', 'align', 'fontSize', 'fontFamily', 'fontBpp', 'fontGlyphExtra', 'fontIncludeAscii', 'fontGlyphRanges', 'fontSpacing', 'fontSmartMono', 'alpha', 'textOffsetX', 'textOffsetY', 'textRotation', 'radius', 'textBuffer', 'textFmt', 'textFmtDynamic', 'locked']
+  },
+  {
+    type: 'calendar',
+    name: '日历',
+    icon: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg>',
+    category: 'display',
+    defaultSize: [220, 200],
+    properties: ['year', 'month', 'day', 'todayYear', 'todayMonth', 'todayDay', 'bgColor', 'textColor', 'weekdayColor', 'otherMonthColor', 'highlightColor', 'selTextColor', 'fontSize', 'fontFamily', 'fontBpp', 'fontGlyphExtra', 'fontIncludeAscii', 'fontGlyphRanges', 'fontSpacing', 'fontSmartMono', 'alpha', 'locked']
+  },
+  {
+    type: 'barcode',
+    name: '条形码',
+    icon: '<svg viewBox="0 0 24 24"><line x1="4" y1="4" x2="4" y2="18"/><line x1="7" y1="4" x2="7" y2="18"/><line x1="9" y1="4" x2="9" y2="18"/><line x1="13" y1="4" x2="13" y2="18"/><line x1="16" y1="4" x2="16" y2="18"/><line x1="18" y1="4" x2="18" y2="18"/><line x1="21" y1="4" x2="21" y2="18"/></svg>',
+    category: 'image',
+    defaultSize: [180, 80],
+    properties: ['text', 'barcodeType', 'showText', 'barColor', 'bgColor', 'moduleWidth', 'moduleMax', 'quietZone', 'barHeight', 'alignMode', 'fontSize', 'fontFamily', 'fontBpp', 'fontGlyphExtra', 'fontIncludeAscii', 'fontGlyphRanges', 'fontSpacing', 'fontSmartMono', 'alpha', 'locked']
+  },
+  {
+    type: 'digitalclock',
+    name: '数字时钟',
+    icon: '<svg viewBox="0 0 24 24"><rect x="2" y="6" width="4" height="12" rx="1"/><rect x="8" y="6" width="4" height="12" rx="1"/><rect x="14" y="6" width="4" height="12" rx="1"/><rect x="20" y="6" width="2" height="12"/></svg>',
+    category: 'display',
+    defaultSize: [220, 64],
+    properties: ['hour', 'minute', 'second', 'cardColor', 'textColor', 'flipColor', 'flipTextColor', 'flipContrast', 'flipTime', 'radius', 'fontSize', 'fontFamily', 'fontBpp', 'fontGlyphExtra', 'fontIncludeAscii', 'fontGlyphRanges', 'fontSpacing', 'fontSmartMono', 'alpha', 'locked']
+  },
+  {
+    type: 'menu',
+    name: '菜单',
+    icon: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="6" y1="8" x2="18" y2="8"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="6" y1="16" x2="14" y2="16"/></svg>',
+    category: 'interactive',
+    defaultSize: [200, 220],
+    properties: ['titleText', 'items', 'selectedIndex', 'bgColor', 'textColor', 'titleBgColor', 'titleTextColor', 'selectedColor', 'selTextColor', 'cardColor', 'cardBorderColor', 'cardRadius', 'cardBorderWidth', 'cardHPad', 'fontSize', 'fontFamily', 'fontBpp', 'fontGlyphExtra', 'fontIncludeAscii', 'fontGlyphRanges', 'fontSpacing', 'fontSmartMono', 'alpha', 'locked']
+  },
+  {
+    type: 'slimlabel',
+    name: '精简标签',
+    icon: '<svg viewBox="0 0 24 24"><text x="3" y="16" font-size="12" fill="currentColor" stroke="none">Aa</text></svg>',
+    category: 'text',
+    defaultSize: [120, 24],
+    properties: ['text', 'textColor', 'bgColor', 'bgFlag', 'align', 'radius', 'fontSize', 'fontFamily', 'fontBpp', 'fontGlyphExtra', 'fontIncludeAscii', 'fontGlyphRanges', 'fontSpacing', 'fontSmartMono', 'alpha', 'locked']
+  },
+  {
+    type: 'span',
+    name: '富文本',
+    icon: '<svg viewBox="0 0 24 24"><text x="3" y="16" font-size="11" fill="currentColor" stroke="none">Ab</text><text x="14" y="16" font-size="11" fill="currentColor" stroke="none">c</text></svg>',
+    category: 'text',
+    defaultSize: [180, 28],
+    properties: ['spans', 'spanAlign', 'overflow', 'lineSpace', 'indent', 'bgColor', 'bgFlag', 'radius', 'fontSize', 'fontFamily', 'fontBpp', 'fontGlyphExtra', 'fontIncludeAscii', 'fontGlyphRanges', 'fontSpacing', 'fontSmartMono', 'alpha', 'locked']
+  },
+  {
+    type: 'table',
+    name: '表格',
+    icon: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="14" x2="21" y2="14"/><line x1="10" y1="4" x2="10" y2="20"/><line x1="16" y1="4" x2="16" y2="20"/></svg>',
+    category: 'display',
+    defaultSize: [220, 120],
+    properties: ['tableCells', 'header', 'zebra', 'selectedRow', 'rowHeight', 'cellPadding', 'bgColor', 'headerColor', 'lineColor', 'gridWidth', 'borderColor', 'borderWidth', 'radius', 'textColor', 'selectedColor', 'selTextColor', 'fontSize', 'fontFamily', 'fontBpp', 'fontGlyphExtra', 'fontIncludeAscii', 'fontGlyphRanges', 'fontSpacing', 'fontSmartMono', 'alpha', 'locked']
+  },
+  {
+    type: 'toast',
+    name: '提示条',
+    icon: '<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="4"/></svg>',
+    category: 'special',
+    defaultSize: [180, 36],
+    properties: ['text', 'bgColor', 'textColor', 'radius', 'holdMs', 'fadeMs', 'fontSize', 'fontFamily', 'fontBpp', 'fontGlyphExtra', 'fontIncludeAscii', 'fontGlyphRanges', 'fontSpacing', 'fontSmartMono', 'alpha', 'locked']
+  },
+  {
+    type: 'winslate',
+    name: '窗口板',
+    icon: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><line x1="3" y1="8" x2="21" y2="8"/></svg>',
+    category: 'special',
+    defaultSize: [240, 160],
+    properties: ['titleText', 'titleBgColor', 'titleTextColor', 'bodyColor', 'borderColor', 'borderWidth', 'titleHeight', 'fontSize', 'fontFamily', 'fontBpp', 'fontGlyphExtra', 'fontIncludeAscii', 'fontGlyphRanges', 'fontSpacing', 'fontSmartMono', 'alpha', 'locked']
   }
 ];
 
@@ -722,7 +778,6 @@ export const PROP_META = {
   dashLen: { label: '虚线长度', type: 'number', min: 1, max: 50 },
   gapLen: { label: '虚线间隔', type: 'number', min: 1, max: 50 },
   lineMargin: { label: '行间距', type: 'number', min: 0, max: 30 },
-  edgeMargin: { label: '边缘边距', type: 'number', min: 0, max: 50 },
   fillGap: { label: '填充间隔', type: 'number', min: 0, max: 20 },
   fillRadius: { label: '填充圆角', type: 'number', min: 0, max: 20 },
   fillWidth: { label: '填充宽度', type: 'number', min: 0, max: 20 },
@@ -733,7 +788,10 @@ export const PROP_META = {
   y2: { label: '终点 Y', type: 'number', min: -500, max: 500 },
   barWidth: { label: '柱状条宽度', type: 'number', min: 1, max: 100 },
   barHatHeight: { label: '柱状条帽高度', type: 'number', min: 0, max: 50 },
-  barNum: { label: '柱状条数量', type: 'number', min: 1, max: 100 },
+  barNum: { label: '柱状条数量', type: 'number', min: 1, max: 64 },
+  barGap: { label: '柱间距', type: 'number', min: 0, max: 32 },
+  cells: { label: '电芯数量', type: 'number', min: 1, max: 32 },
+  waveformWidth: { label: '波形线宽', type: 'number', min: 1, max: 16 },
   barMode: { label: '柱状条模式', type: 'select', options: [[1, '条状(BAR)'], [2, '块状(BLOCK)'], [5, '条状带帽(BAR_HAT)'], [6, '块状带帽(BLOCK_HAT)']] },
   gridStyle: { label: '网格样式', type: 'select', options: [[0, '实线'], [1, '虚线']] },
   minValue: { label: '最小值', type: 'number', min: -1000, max: 1000 },
@@ -755,7 +813,7 @@ export const PROP_META = {
   readOps: { label: '外部读取函数', type: 'text', placeholder: '例如: flash_read（签名: void (*)(const size_t, uint8_t*, uint32_t)）' },
   pixmapNext: { label: '切换到下一张图片', type: 'bool' },
   bgTransparent: { label: '背景透明', type: 'bool' },
-  barValues: { label: '初始柱值', type: 'text', placeholder: '用 ; 分隔，如: 10;20;30' },
+  barValues: { label: '初始柱值', type: 'text', placeholder: '0-100 百分比，用 ; 分隔，如: 10;20;30' },
   chartType: { label: '图表类型', type: 'select', options: [['linechart', '折线图'], ['barchart', '柱状图'], ['piechart', '饼图']] },
   seriesCount: { label: '系列数量', type: 'number', min: 1, max: 8 },
   seriesData: { label: '系列数据', type: 'text', placeholder: '用;分隔序列,用,分隔数值,如: 1,2,3,4,5;2,3,4,5,6' },
@@ -802,7 +860,7 @@ export const PROP_META = {
   channelCount: { label: '通道数量', type: 'number', min: 1, max: 4 },
   channelWaveformColors: { label: '通道波形颜色', type: 'text', placeholder: '用 ; 分隔，如: #00FF00;#FF0000' },
   dataBuffer: { label: '采样缓冲变量', type: 'text', placeholder: '空=自动生成 int16_t 数组；或填外部变量名' },
-  waveColorsBuffer: { label: '颜色数组变量', type: 'text', placeholder: '空=自动生成 sgl_color_t 数组；或填外部变量名' },
+  waveColorsBuffer: { label: '颜色数组变量(旧)', type: 'text', placeholder: '当前接口按通道设置颜色，此字段不再导出' },
   vMin: { label: '量程下限 v_min', type: 'number', min: -32768, max: 32767 },
   vMax: { label: '量程上限 v_max', type: 'number', min: -32768, max: 32767 },
   // 以下为兼容旧项目字段（属性面板不再展示）
@@ -817,6 +875,51 @@ export const PROP_META = {
   itemMarginX: { label: '项目水平边距', type: 'number', min: 0, max: 50 },
   itemMarginY: { label: '项目垂直边距', type: 'number', min: 0, max: 50 },
   locked: { label: '锁定控件', type: 'bool' },
+  year: { label: '年', type: 'number', min: 1, max: 9999 },
+  month: { label: '月', type: 'number', min: 1, max: 12 },
+  day: { label: '选中日', type: 'number', min: 0, max: 31 },
+  todayYear: { label: '今天-年', type: 'number', min: 1, max: 9999 },
+  todayMonth: { label: '今天-月', type: 'number', min: 1, max: 12 },
+  todayDay: { label: '今天-日', type: 'number', min: 0, max: 31 },
+  weekdayColor: { label: '星期颜色', type: 'color' },
+  otherMonthColor: { label: '其他月份颜色', type: 'color' },
+  highlightColor: { label: '高亮颜色', type: 'color' },
+  selTextColor: { label: '选中文字颜色', type: 'color' },
+  barcodeType: { label: '码制', type: 'select', options: [[0, 'Code128 自动'], [1, 'Code128 B'], [2, 'Code128 C']] },
+  showText: { label: '显示文字', type: 'bool' },
+  moduleWidth: { label: '模块宽度', type: 'number', min: 0, max: 16 },
+  moduleMax: { label: '模块宽度上限', type: 'number', min: 1, max: 16 },
+  quietZone: { label: '静区', type: 'number', min: 0, max: 20 },
+  barHeight: { label: '条高度', type: 'number', min: 0, max: 400 },
+  alignMode: { label: '水平对齐', type: 'select', options: [[0, '居中'], [1, '靠左'], [2, '靠右']] },
+  cardColor: { label: '卡片颜色', type: 'color' },
+  flipColor: { label: '翻页颜色', type: 'color' },
+  flipTextColor: { label: '翻页文字颜色', type: 'color' },
+  flipContrast: { label: '翻页对比', type: 'number', min: 0, max: 255 },
+  flipTime: { label: '翻页时长', type: 'number', min: 0, max: 5000 },
+  items: { label: '菜单项', type: 'text', placeholder: '每行一项，行尾 > 表示子菜单' },
+  selectedIndex: { label: '选中项', type: 'number', min: 0, max: 64 },
+  cardBorderColor: { label: '卡片边框色', type: 'color' },
+  cardRadius: { label: '卡片圆角', type: 'number', min: 0, max: 40 },
+  cardBorderWidth: { label: '选中边框宽', type: 'number', min: 0, max: 8 },
+  cardHPad: { label: '卡片水平边距', type: 'number', min: 0, max: 40 },
+  spans: { label: '文本片段', type: 'text', placeholder: '每行: 文字|文字色 或 文字|文字色|背景色，最多8段' },
+  spanAlign: { label: '片段对齐', type: 'select', options: [[0, '左'], [1, '中'], [2, '右']] },
+  overflow: { label: '超出处理', type: 'select', options: [[0, '裁剪'], [1, '换行'], [2, '滚动']] },
+  lineSpace: { label: '行间距', type: 'number', min: 0, max: 40 },
+  indent: { label: '首行缩进', type: 'number', min: 0, max: 80 },
+  tableCells: { label: '单元格', type: 'text', placeholder: '每行一条，列用 | 分隔。第一行可作表头' },
+  header: { label: '表头', type: 'bool' },
+  zebra: { label: '斑马纹', type: 'bool' },
+  selectedRow: { label: '选中行', type: 'number', min: -1, max: 200 },
+  rowHeight: { label: '行高', type: 'number', min: 0, max: 80 },
+  cellPadding: { label: '单元格边距', type: 'number', min: 0, max: 24 },
+  headerColor: { label: '表头颜色', type: 'color' },
+  lineColor: { label: '网格颜色', type: 'color' },
+  gridWidth: { label: '网格线宽', type: 'number', min: 0, max: 8 },
+  holdMs: { label: '停留时间', type: 'number', min: 0, max: 20000 },
+  fadeMs: { label: '淡出时间', type: 'number', min: 0, max: 10000 },
+  bodyColor: { label: '窗体颜色', type: 'color' },
   vertices: { label: '顶点坐标', type: 'text', placeholder: '格式: x1,y1;x2,y2;x3,y3...' },
   step: { label: '步进值', type: 'number', min: 1 },
   decimals: { label: '小数位数', type: 'number', min: 0, max: 4 },
@@ -997,7 +1100,9 @@ export const WIDGET_EVENTS = {
   spectrum: [],
   battery: [],
   led: [],
-  viewlist: ['onMoveUp', 'onMoveDown', 'onReleased', 'onClicked'],
+  calendar: ['onClicked'],
+  menu: ['onClicked', 'onKeyEnter'],
+  table: ['onClicked'],
   qrcode: [],
   scope: [],
   chart: [],
@@ -1021,11 +1126,11 @@ export const WIDGET_EVENTS = {
 // ============ 组件分类 ============
 export const WIDGET_CATEGORIES = [
   { id: 'basic', name: '基础图形', types: ['rect', 'rect_ext', 'circle', 'ring', 'arc', 'line', 'polygon', 'curve'] },
-  { id: 'interactive', name: '交互组件', types: ['button', 'switch', 'checkbox', 'slider', 'numberkbd', 'keyboard', 'dropdown', 'roller', 'stepper'] },
-  { id: 'text', name: '文本组件', types: ['label', 'label_ext', 'textbox', 'textedit', 'textline', 'textlist', 'arc_label'] },
-  { id: 'display', name: '显示组件', types: ['progress', 'bar', 'gauge', 'spectrum', 'battery', 'led', 'viewlist', 'qrcode', 'scope', 'chart', 'analogclock'] },
-  { id: 'special', name: '特殊组件', types: ['msgbox', 'box', 'win', 'tabview', 'scrollview', 'canvas', '2dball', 'sprite', 'statusbar', 'launcher'] },
-  { id: 'image', name: '图像组件', types: ['icon', 'img_ext', 'img'] }
+  { id: 'interactive', name: '交互组件', types: ['button', 'switch', 'checkbox', 'slider', 'numberkbd', 'keyboard', 'dropdown', 'roller', 'stepper', 'menu'] },
+  { id: 'text', name: '文本组件', types: ['label', 'label_ext', 'slimlabel', 'span', 'textbox', 'textedit', 'textline', 'textlist', 'arc_label'] },
+  { id: 'display', name: '显示组件', types: ['progress', 'bar', 'gauge', 'spectrum', 'battery', 'led', 'qrcode', 'scope', 'chart', 'analogclock', 'calendar', 'digitalclock', 'table'] },
+  { id: 'special', name: '特殊组件', types: ['msgbox', 'box', 'win', 'winslate', 'tabview', 'scrollview', 'toast', '2dball', 'sprite', 'statusbar', 'launcher'] },
+  { id: 'image', name: '图像组件', types: ['icon', 'img_ext', 'img', 'barcode'] }
 ];
 
 // ============ 组件默认值工厂 ============
@@ -1075,7 +1180,7 @@ export function createWidgetDefaults(type) {
     case 'textedit':
       return { ...base, text: '', textBuffer: 'textedit_buf,64', editMode: 0, textColor: '#000000', bgColor: '#FFFFFF', cursorColor: '#000000', borderColor: '#808080', borderWidth: 1, radius: 4, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, lineMargin: 2 };
     case 'textline':
-      return { ...base, text: 'textline', textColor: '#000000', bgColor: '#FFFFFF', bgTransparent: false, radius: 0, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, edgeMargin: 0, lineMargin: 1 };
+      return { ...base, text: 'textline', textColor: '#000000', bgColor: '#FFFFFF', bgTransparent: false, radius: 0, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, lineMargin: 1 };
     case 'textlist':
       return { ...base, options: '选项1\n选项2\n选项3', bgColor: '#FFFFFF', borderColor: '#000000', borderWidth: 1, radius: 0, fontSize: 12, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, textColor: '#000000', selectedColor: '#808080', pixmap: '' };
     case 'progress':
@@ -1085,17 +1190,33 @@ export function createWidgetDefaults(type) {
     case 'gauge':
       return { ...base, value: 0, arcColor: '#FFFFFF', scaleColor: '#FFFFFF', pointerColor: '#FF0000', hubColor: '#FFFFFF', bgColor: '#000000', startAngle: 30, endAngle: 330, arcWidth: 2, scaleWidth: 1, scaleLength: 0, pointerWidth: 2, hubRadius: 0, scaleStart: 0, scaleStep: 10, scaleAngle: 15, textInterval: 3, scaleWarning: 32767, fontSize: 12, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false };
     case 'spectrum':
-      return { ...base, barColor: '#000000', barHatColor: '#808080', barNum: 12, barMode: 2, barHatHeight: 3, barValues: '' };
+      return { ...base, barColor: '#000000', barHatColor: '#808080', barNum: 12, barMode: 2, barHatHeight: 3, barGap: 4, barValues: '' };
     case 'battery':
-      return { ...base, level: 100, fillColor: '', lowColor: '#E74C3C', mediumColor: '#F39C12', highColor: '#2ECC71', bgColor: '#1E1E1E', borderColor: '#B4B4B4', vertical: true, charging: false, chargingColor: '#F1C40F', showPercentage: false, textColor: '#FFFFFF', fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, alpha: 140 };
+      return { ...base, level: 100, cells: 10, fillColor: '', lowColor: '#EF4444', mediumColor: '#F59E0B', highColor: '#22C55E', bgColor: '#1E1E1E', borderColor: '#808080', vertical: true, charging: false, chargingColor: '#F1C40F', showPercentage: false, textColor: '#FFFFFF', fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, alpha: 200 };
     case 'icon':
       return { ...base, color: '#000000', align: 'CENTER', icon: '' };
     case 'led':
       return { ...base, onColor: '#FFFFFF', offColor: '#000000', bgColor: '#000000', radius: 10, status: false };
     case 'msgbox':
       return { ...base, titleText: 'Message Box', titleTextColor: '#000000', msgText: 'NULL', msgColor: '#000000', leftBtnText: 'YES', leftBtnColor: '#C7C7C7', leftBtnTextColor: '#000000', rightBtnText: 'NO', rightBtnColor: '#C7C7C7', rightBtnTextColor: '#000000', bgColor: '#FFFFFF', borderColor: '#000000', borderWidth: 2, radius: 0, titleHeight: 0, msgOffsetX: 0, msgOffsetY: 0, msgLineMargin: 1, mainAlpha: 255, borderAlpha: 255, pixmap: '', pixmapFormat: 'RGB565', fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, exitAnswer: false };
-    case 'viewlist':
-      return { ...base, bgColor: '#FFFFFF', borderColor: '#000000', borderWidth: 1, radius: 0, itemHeight: 20, itemMarginX: 1, itemMarginY: 1, pixmap: '' };
+    case 'calendar':
+      return { ...base, year: 2026, month: 12, day: 1, todayYear: 2026, todayMonth: 12, todayDay: 1, bgColor: '#FFFFFF', textColor: '#000000', weekdayColor: '#000000', otherMonthColor: '#AAAAAA', highlightColor: '#0078D7', selTextColor: '#FFFFFF', fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false };
+    case 'barcode':
+      return { ...base, text: '12345678', barcodeType: 0, showText: true, barColor: '#000000', bgColor: '#FFFFFF', moduleWidth: 0, moduleMax: 3, quietZone: 10, barHeight: 0, alignMode: 0, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false };
+    case 'digitalclock':
+      return { ...base, hour: 0, minute: 0, second: 0, cardColor: '#18181A', textColor: '#FFFFFF', flipColor: '#888C96', flipTextColor: '#1C1C20', flipContrast: 255, flipTime: 300, radius: -1, fontSize: 28, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false };
+    case 'menu':
+      return { ...base, titleText: '菜单', items: '打开\n设置>\n关于', selectedIndex: 0, bgColor: '#FFFFFF', textColor: '#000000', titleBgColor: '#155EA0', titleTextColor: '#FFFFFF', selectedColor: '#2777C4', selTextColor: '#FFFFFF', cardColor: '#E7EEF5', cardBorderColor: '#B6CDE1', cardRadius: 4, cardBorderWidth: 2, cardHPad: 6, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false };
+    case 'slimlabel':
+      return { ...base, text: '文本', textColor: '#000000', bgColor: '#000000', bgFlag: false, align: 'LEFT_MID', radius: 0, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false };
+    case 'span':
+      return { ...base, spans: '普通文字|#000000\n强调|#FFFFFF|#0078D7', spanAlign: 0, overflow: 0, lineSpace: 2, indent: 0, bgColor: '#FFFFFF', bgFlag: false, radius: 0, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false };
+    case 'table':
+      return { ...base, tableCells: '名称|数量\n苹果|3\n香蕉|5', header: true, zebra: false, selectedRow: -1, rowHeight: 0, cellPadding: 4, bgColor: '#FFFFFF', headerColor: '#CFCFCF', lineColor: '#7F7F7F', gridWidth: 1, borderColor: '#000000', borderWidth: 1, radius: 0, textColor: '#000000', selectedColor: '#7F7F7F', selTextColor: '#FFFFFF', fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false };
+    case 'toast':
+      return { ...base, text: 'Toast', bgColor: '#323232', textColor: '#FFFFFF', radius: 100, holdMs: 3000, fadeMs: 1000, alpha: 230, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false };
+    case 'winslate':
+      return { ...base, titleText: 'Window', titleBgColor: '#FFFFFF', titleTextColor: '#1A1A1A', bodyColor: '#F2F2F2', borderColor: '#CCCCCC', borderWidth: 1, titleHeight: 20, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false };
     case 'dropdown':
       return { ...base, options: '选项1\n选项2\n选项3', optionDynamic: false, textColor: '#000000', bgColor: '#FFFFFF', borderColor: '#000000', borderWidth: 1, radius: 0, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, selectedColor: '#808080', visibleRows: 5 };
     case 'box':
@@ -1106,11 +1227,9 @@ export function createWidgetDefaults(type) {
       return { ...base, cellColor: '#000000', bgColor: '#ffffff', cellRadius: 0, qrText: 'hello', scale: 4, zone: 1, version: 5, ecc: 0, logo: '', pixmapFormat: 'RGB565', logoRadius: 0 };
     case 'scope':
       // 对齐 sgl_scope_create 默认：v_min=-32768, v_max=32767, border_width=1, bg=黑
-      return { ...base, channelCount: 1, channelWaveformColors: '#00FF00', dataBuffer: '', waveColorsBuffer: '', vMin: -32768, vMax: 32767, bgColor: '#000000', gridColor: '#808080', borderColor: '#000000', borderWidth: 1, alpha: 255 };
+      return { ...base, channelCount: 1, channelWaveformColors: '#00FF00', waveformWidth: 1, dataBuffer: '', vMin: -32768, vMax: 32767, bgColor: '#000000', gridColor: '#808080', gridDashed: false, borderColor: '#000000', borderWidth: 1, alpha: 255 };
     case 'chart':
       return { ...base, chartType: 'linechart', bgColor: '#000000', bgAlpha: 255, borderColor: '#000000', borderWidth: 2, radius: 0, minValue: 0, maxValue: 100, autoScale: true, axisStep: 0, axisTicks: false, showYLabels: true, gridColor: '#3C3C3C', gridDashed: true, plotAreaRel: '', textColor: '#000000', fontSize: 12, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, seriesCount: 1, seriesData: '10,40,25,60,45,80,35', seriesColors: '#FFFFFF', seriesMode: '', seriesFill: '', seriesFillAlpha: '', seriesPointStyle: '', seriesLabels: '', seriesLineAlpha: '255', seriesLineWidth: '2', xLabels: '', startAngle: 0, innerRadiusRate: 0, radius: 0, smooth: false, sliceAlpha: '', legendEnable: true, legendPos: 2, legendDir: 0, legendTextColor: '#000000', legendAreaSize: 60, legendAlpha: 255, legendBoxSize: 10, legendPadding: 4, legendItemGap: 4, legendBg: false, legendBgColor: '#000000', legendBorderColor: '#000000', sliceCount: 3, sliceValues: '30;50;20', sliceColors: '#ff0000;#00ff00;#0000ff', sliceLabels: 'A;B;C', barSpacing: 4, categoryGap: 10, orientation: 0, openAnim: false, openAnimDir: 0, openAnimDuration: 600, alpha: 255 };
-    case 'canvas':
-      return { ...base, painterCb: '', privateData: '' };
     case '2dball':
       return { ...base, color: '#FFFFFF', bgColor: '#000000', radius: 20 };
     case 'sprite':
@@ -1161,17 +1280,25 @@ export const WIDGET_DEFAULTS = {
   label: { text: '标签文本', textColor: '#000000', bgColor: 'transparent', align: 'CENTER', fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, textOffsetX: 0, radius: 0, textBuffer: '', textFmt: '', textFmtDynamic: '', longMode: false, longModeSpeed: 50, alpha: 255 },
   textbox: { text: 'textbox', textColor: '#000000', bgColor: '#FFFFFF', borderColor: '#000000', borderWidth: 1, radius: 10, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, lineMargin: 1, pixmap: '', pixmapFormat: 'RGB565', alpha: 255 },
   textedit: { text: '', textBuffer: 'textedit_buf,64', editMode: 0, textColor: '#000000', bgColor: '#FFFFFF', cursorColor: '#000000', borderColor: '#808080', borderWidth: 1, radius: 4, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, lineMargin: 2, alpha: 255 },
-  textline: { text: 'textline', textColor: '#000000', bgColor: '#FFFFFF', bgTransparent: false, radius: 0, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, edgeMargin: 0, lineMargin: 1, alpha: 255 },
+  textline: { text: 'textline', textColor: '#000000', bgColor: '#FFFFFF', bgTransparent: false, radius: 0, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, lineMargin: 1, alpha: 255 },
   textlist: { options: '选项1\n选项2\n选项3', bgColor: '#FFFFFF', borderColor: '#000000', borderWidth: 1, radius: 0, fontSize: 12, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, textColor: '#000000', selectedColor: '#808080', pixmap: '', alpha: 255 },
   progress: { value: 50, fillColor: '#FFFFFF', fillAlpha: 255, trackColor: '#000000', trackAlpha: 255, borderColor: '#000000', borderWidth: 2, radius: 0, fillGap: 4, fillRadius: 0, fillWidth: 4, pixmap: '', pixmapFormat: 'RGB565' },
   bar: { value: 50, barColor: '#000000', bgColor: '#FFFFFF', borderColor: '#000000', borderWidth: 2, radius: 0, direct: 0, pixmap: '', pixmapFormat: 'RGB565', alpha: 255 },
   gauge: { value: 0, arcColor: '#FFFFFF', scaleColor: '#FFFFFF', pointerColor: '#FF0000', hubColor: '#FFFFFF', bgColor: '#000000', startAngle: 30, endAngle: 330, arcWidth: 2, scaleWidth: 1, scaleLength: 0, pointerWidth: 2, hubRadius: 0, scaleStart: 0, scaleStep: 10, scaleAngle: 15, textInterval: 3, scaleWarning: 32767, fontSize: 12, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, alpha: 255 },
-  spectrum: { barColor: '#000000', barHatColor: '#808080', barNum: 12, barMode: 2, barHatHeight: 3, barValues: '', alpha: 255 },
-  battery: { level: 100, fillColor: '', lowColor: '#E74C3C', mediumColor: '#F39C12', highColor: '#2ECC71', bgColor: '#1E1E1E', borderColor: '#B4B4B4', vertical: true, charging: false, chargingColor: '#F1C40F', showPercentage: false, textColor: '#FFFFFF', fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, alpha: 140 },
+  spectrum: { barColor: '#000000', barHatColor: '#808080', barNum: 12, barMode: 2, barHatHeight: 3, barGap: 4, barValues: '', alpha: 255 },
+  battery: { level: 100, cells: 10, fillColor: '', lowColor: '#EF4444', mediumColor: '#F59E0B', highColor: '#22C55E', bgColor: '#1E1E1E', borderColor: '#808080', vertical: true, charging: false, chargingColor: '#F1C40F', showPercentage: false, textColor: '#FFFFFF', fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, alpha: 200 },
   icon: { color: '#000000', align: 'CENTER', icon: '', alpha: 255 },
   led: { onColor: '#FFFFFF', offColor: '#000000', bgColor: '#000000', radius: 0, status: false, alpha: 255 },
   msgbox: { titleText: 'Message Box', titleTextColor: '#000000', msgText: 'NULL', msgColor: '#000000', leftBtnText: 'YES', leftBtnColor: '#C8C8C8', leftBtnTextColor: '#000000', rightBtnText: 'NO', rightBtnColor: '#C8C8C8', rightBtnTextColor: '#000000', bgColor: '#FFFFFF', borderColor: '#000000', borderWidth: 2, radius: 0, titleHeight: 0, msgOffsetX: 0, msgOffsetY: 0, msgLineMargin: 1, mainAlpha: 255, borderAlpha: 255, pixmap: '', pixmapFormat: 'RGB565', fontFamily: '', fontSize: 14, fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, exitAnswer: false, alpha: 255 },
-  viewlist: { bgColor: '#FFFFFF', borderColor: '#000000', borderWidth: 1, radius: 0, itemHeight: 20, itemMarginX: 1, itemMarginY: 1, pixmap: '', alpha: 255 },
+  calendar: { year: 2026, month: 12, day: 1, todayYear: 2026, todayMonth: 12, todayDay: 1, bgColor: '#FFFFFF', textColor: '#000000', weekdayColor: '#000000', otherMonthColor: '#AAAAAA', highlightColor: '#0078D7', selTextColor: '#FFFFFF', fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, alpha: 255 },
+  barcode: { text: '12345678', barcodeType: 0, showText: true, barColor: '#000000', bgColor: '#FFFFFF', moduleWidth: 0, moduleMax: 3, quietZone: 10, barHeight: 0, alignMode: 0, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, alpha: 255 },
+  digitalclock: { hour: 0, minute: 0, second: 0, cardColor: '#18181A', textColor: '#FFFFFF', flipColor: '#888C96', flipTextColor: '#1C1C20', flipContrast: 255, flipTime: 300, radius: -1, fontSize: 28, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, alpha: 255 },
+  menu: { titleText: '菜单', items: '打开\n设置>\n关于', selectedIndex: 0, bgColor: '#FFFFFF', textColor: '#000000', titleBgColor: '#155EA0', titleTextColor: '#FFFFFF', selectedColor: '#2777C4', selTextColor: '#FFFFFF', cardColor: '#E7EEF5', cardBorderColor: '#B6CDE1', cardRadius: 4, cardBorderWidth: 2, cardHPad: 6, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, alpha: 255 },
+  slimlabel: { text: '文本', textColor: '#000000', bgColor: '#000000', bgFlag: false, align: 'LEFT_MID', radius: 0, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, alpha: 255 },
+  span: { spans: '普通文字|#000000\n强调|#FFFFFF|#0078D7', spanAlign: 0, overflow: 0, lineSpace: 2, indent: 0, bgColor: '#FFFFFF', bgFlag: false, radius: 0, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, alpha: 255 },
+  table: { tableCells: '名称|数量\n苹果|3\n香蕉|5', header: true, zebra: false, selectedRow: -1, rowHeight: 0, cellPadding: 4, bgColor: '#FFFFFF', headerColor: '#CFCFCF', lineColor: '#7F7F7F', gridWidth: 1, borderColor: '#000000', borderWidth: 1, radius: 0, textColor: '#000000', selectedColor: '#7F7F7F', selTextColor: '#FFFFFF', fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, alpha: 255 },
+  toast: { text: 'Toast', bgColor: '#323232', textColor: '#FFFFFF', radius: 100, holdMs: 3000, fadeMs: 1000, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, alpha: 230 },
+  winslate: { titleText: 'Window', titleBgColor: '#FFFFFF', titleTextColor: '#1A1A1A', bodyColor: '#F2F2F2', borderColor: '#CCCCCC', borderWidth: 1, titleHeight: 20, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, alpha: 255 },
   dropdown: { options: '选项1\n选项2\n选项3', optionDynamic: false, textColor: '#000000', bgColor: '#FFFFFF', borderColor: '#000000', borderWidth: 1, radius: 0, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, selectedColor: '#808080', visibleRows: 5, alpha: 255 },
   scroll: { color: '#FFFFFF', borderColor: '#000000', borderWidth: 2, radius: 0, width: 10, value: 0, direct: 1, hidden: false, bindTarget: '', alpha: 255 },
   box: { bgColor: '#FFFFFF', borderColor: '#000000', borderWidth: 1, radius: 0, scrollbarColor: '#C8C8C8', showVScrollbar: true, showHScrollbar: true, elasticUp: 0, elasticDown: 0, elasticLeft: 0, elasticRight: 0, pixmap: '', alpha: 255 },
@@ -1179,9 +1306,8 @@ export const WIDGET_DEFAULTS = {
   tabview: { tabs: '标签1\n标签2', activeTab: 0, barHeight: 0, bgColor: '#FFFFFF', barColor: '#F0F0F0', tabColor: '#E0E0E0', tabActiveColor: '#FFFFFF', textColor: '#666666', textActiveColor: '#000000', borderColor: '#000000', borderWidth: 1, radius: 0, alpha: 255, pageBgColors: '', pageAlphas: '', pagePixmaps: '', fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, pixmap: '', pixmapFormat: 'RGB565' },
   scrollview: { contentHeight: 0, bgColor: '#FFFFFF', borderColor: '#000000', borderWidth: 1, radius: 0, alpha: 255, pixmap: '', pixmapFormat: 'RGB565' },
   qrcode: { cellColor: '#000000', bgColor: '#ffffff', cellRadius: 0, qrText: 'hello', scale: 4, zone: 1, version: 5, ecc: 0, logo: '', pixmapFormat: 'RGB565', logoRadius: 0, alpha: 255 },
-  scope: { channelCount: 1, channelWaveformColors: '#00FF00', dataBuffer: '', waveColorsBuffer: '', vMin: -32768, vMax: 32767, bgColor: '#000000', gridColor: '#808080', borderColor: '#000000', borderWidth: 1, alpha: 255 },
+  scope: { channelCount: 1, channelWaveformColors: '#00FF00', waveformWidth: 1, dataBuffer: '', vMin: -32768, vMax: 32767, bgColor: '#000000', gridColor: '#808080', gridDashed: false, borderColor: '#000000', borderWidth: 1, alpha: 255 },
   chart: { chartType: 'linechart', bgColor: '#000000', bgAlpha: 255, borderColor: '#000000', minValue: 0, maxValue: 100, autoScale: true, axisStep: 0, axisTicks: false, showYLabels: true, gridColor: '#3C3C3C', gridDashed: true, plotAreaRel: '', textColor: '#000000', fontSize: 12, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, seriesCount: 0, seriesData: '', seriesColors: '#FFFFFF', seriesMode: '', seriesFill: '', seriesFillAlpha: '', seriesPointStyle: '', seriesLabels: '', seriesLineAlpha: '', seriesLineWidth: '', xLabels: '', barSpacing: 4, categoryGap: 10, orientation: 0, openAnim: false, openAnimDir: 0, openAnimDuration: 600, startAngle: 0, innerRadiusRate: 0, radius: 0, sliceAlpha: '', smooth: false, legendEnable: true, legendPos: 2, legendDir: 0, legendTextColor: '#000000', legendAreaSize: 60, legendAlpha: 255, legendBoxSize: 10, legendPadding: 4, legendItemGap: 4, legendBg: false, legendBgColor: '#000000', legendBorderColor: '#808080', sliceCount: 3, sliceValues: '30;50;20', sliceColors: '#ff0000;#00ff00;#0000ff', sliceLabels: 'A;B;C', alpha: 255 },
-  canvas: { painterCb: '', privateData: '', locked: false },
   '2dball': { color: '#FFFFFF', bgColor: '#000000', radius: 20, alpha: 255 },
   sprite: { pixmap: '', pixmapFormat: 'ARGB4444', alpha: 255 },
   statusbar: { bgColor: '#000000', bgAlpha: 128, radius: 0, leftMargin: 5, rightMargin: 5, slotSpace: 4, leftSlots: '', rightSlots: '', slotColor: '#FFFFFF', slotAlpha: 255, fontFamily: '', fontSize: 14, fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, alpha: 255 },
@@ -1374,19 +1500,10 @@ export function generateSGLCode(project) {
 
   try {
 
-  // 检查 canvas 控件是否设置了 painterCb / privateData
   if (project.pages) {
     project.pages.forEach(page => {
       if (!Array.isArray(page.widgets)) return;
       page.widgets.forEach(w => {
-        if (w.type === 'canvas') {
-          if (!w.painterCb || !w.painterCb.trim()) {
-            codegenLog(`[WARN] canvas 控件 '${w.name || ''}' (id=${w.id}) 未设置绘制回调函数 (painterCb)，运行时将无法绘制`, 'warn');
-          }
-          if (!w.privateData || !w.privateData.trim()) {
-            codegenLog(`[WARN] canvas 控件 '${w.name || ''}' (id=${w.id}) 未设置私有数据指针 (privateData)`, 'warn');
-          }
-        }
         if (w.type === 'img_ext') {
           if (w.pixmap && String(w.pixmap).trim()) {
             if (!w.readOps || !String(w.readOps).trim()) {
@@ -1712,6 +1829,25 @@ export function generateSGLCode(project) {
         } else {
           code += `    sgl_obj_t *${objId} = sgl_launcher_create(&${attrName}, &${fontId}, NULL, 0, NULL);\n`;
         }
+      } else if (w.type === 'menu') {
+        const menuItems = String(w.items || '').split(/\n/).map(s => s.trim()).filter(Boolean);
+        const subName = `${objId}_sub`;
+        code += `    static const sgl_menu_def_t ${subName} = { "子菜单", NULL, 0 };\n`;
+        if (menuItems.length) {
+          code += `    static const sgl_menu_item_t ${objId}_items[] = {\n`;
+          menuItems.forEach(line => {
+            const sub = line.endsWith('>');
+            const name = escapeStr(sub ? line.slice(0, -1).trim() : line);
+            code += sub
+              ? `        SGL_MENU_SUBMENU("${name}", &${subName}),\n`
+              : `        SGL_MENU_ITEM("${name}", NULL),\n`;
+          });
+          code += `    };\n`;
+          code += `    static const sgl_menu_def_t ${objId}_root = { "${escapeStr(w.titleText || '菜单')}", ${objId}_items, ${menuItems.length} };\n`;
+        } else {
+          code += `    static const sgl_menu_def_t ${objId}_root = { "${escapeStr(w.titleText || '菜单')}", NULL, 0 };\n`;
+        }
+        code += `    sgl_obj_t *${objId} = sgl_menu_create(${parentObjId}, &${objId}_root);\n`;
       } else {
         code += `    sgl_obj_t *${objId} = ${createFn}(${parentObjId});\n`;
       }
@@ -1766,13 +1902,6 @@ export function generateSGLCode(project) {
         if (w.activeTab != null && w.activeTab !== '') {
           code += `    sgl_tabview_set_active(${objId}, ${Number(w.activeTab) || 0});\n`;
         }
-      }
-
-      // viewlist 的子控件：在子控件属性设置完成后，追加到 viewlist 中作为列表项
-      // SGL sgl_viewlist_append_obj 会自动设置子控件的位置/宽高（按 item_height 垂直堆叠）
-      // 必须在子控件所有属性设置之后调用，否则 append_obj 内部设置的 pos/size 会被后续 setter 覆盖
-      if (parentWidget && parentWidget.type === 'viewlist') {
-        code += `    sgl_viewlist_append_obj(${getWidgetVarName(parentWidget)}, ${objId});\n`;
       }
 
       // 事件回调绑定：如果有事件，绑定包装函数（包装函数名仍基于唯一 id，避免重名）
@@ -2154,13 +2283,19 @@ function getSglCreateFn(type) {
     'icon': 'sgl_icon_create',
     'led': 'sgl_led_create',
     'msgbox': 'sgl_msgbox_create',
-    'viewlist': 'sgl_viewlist_create',
+    'calendar': 'sgl_calendar_create',
+    'barcode': 'sgl_barcode_create',
+    'digitalclock': 'sgl_digitalclock_create',
+    'slimlabel': 'sgl_slimlabel_create',
+    'span': 'sgl_span_create',
+    'table': 'sgl_table_create',
+    'toast': 'sgl_toast_create',
+    'winslate': 'sgl_winslate_create',
     'dropdown': 'sgl_dropdown_create',
     'box': 'sgl_box_create',
     'win': 'sgl_win_create',
     'qrcode': 'sgl_qrcode_create',
     'scope': 'sgl_scope_create',
-    'canvas': 'sgl_canvas_create',
     '2dball': 'sgl_2dball_create',
     'sprite': 'sgl_sprite_create',
     'statusbar': 'sgl_statusbar_create',
@@ -2490,9 +2625,8 @@ function getSglSetters(w, project) {
       break;
 
     case 'spectrum': {
-      const specBarNum = w.barNum || 0;
+      const specBarNum = Math.max(0, Math.min(64, Number(w.barNum) || 0));
       // bar_number 必须先调用：分配 bar_value 数组，bar_mode 的 HAT 分配也依赖 bar_num
-      // barNum=0 时跳过（sgl_malloc(0) 行为未定义，且 spectrum 不会渲染）
       if (specBarNum > 0) {
         setters.push(`sgl_spectrum_set_bar_number(${obj(w)}, ${specBarNum});`);
       }
@@ -2500,11 +2634,15 @@ function getSglSetters(w, project) {
       if (shouldGenerateValue(w.barColor, defaults, 'barColor')) setters.push(`sgl_spectrum_set_bar_color(${obj(w)}, ${hexToSglColor(w.barColor)});`);
       if (shouldGenerateValue(w.barHatColor, defaults, 'barHatColor')) setters.push(`sgl_spectrum_set_bar_hat_color(${obj(w)}, ${hexToSglColor(w.barHatColor)});`);
       if (shouldGenerateValue(w.barHatHeight, defaults, 'barHatHeight')) setters.push(`sgl_spectrum_set_bar_hat_height(${obj(w)}, ${w.barHatHeight});`);
-      // bar_value 需要 bar_value 数组已分配（bar_number 已调用且 barNum > 0）
+      if (shouldGenerateValue(w.barGap, defaults, 'barGap')) setters.push(`sgl_spectrum_set_bar_gap(${obj(w)}, ${w.barGap});`);
+      // 设计器柱值是 0-100 百分比，SGL 接口单位是像素高度
       if (specBarNum > 0 && w.barValues) {
+        const barH = Math.max(0, Number(w.height) || 0);
         w.barValues.split(';').map(s => s.trim()).filter(s => s).forEach((val, idx) => {
           if (idx < specBarNum) {
-            setters.push(`sgl_spectrum_set_bar_value(${obj(w)}, ${idx}, ${val});`);
+            const pct = Math.max(0, Math.min(100, Number(val) || 0));
+            const px = Math.round(barH * pct / 100);
+            setters.push(`sgl_spectrum_set_bar_value(${obj(w)}, ${idx}, ${px});`);
           }
         });
       }
@@ -2527,6 +2665,7 @@ function getSglSetters(w, project) {
       if (shouldGenerateValue(w.bgColor, defaults, 'bgColor')) setters.push(`sgl_battery_set_bg_color(${obj(w)}, ${hexToSglColor(w.bgColor)});`);
       if (shouldGenerateValue(w.borderColor, defaults, 'borderColor')) setters.push(`sgl_battery_set_border_color(${obj(w)}, ${hexToSglColor(w.borderColor)});`);
       if (shouldGenerateValue(w.vertical, defaults, 'vertical')) setters.push(`sgl_battery_set_vertical(${obj(w)}, ${w.vertical ? 1 : 0});`);
+      if (shouldGenerateValue(w.cells, defaults, 'cells')) setters.push(`sgl_battery_set_cells(${obj(w)}, ${Math.max(1, Math.min(32, Number(w.cells) || 10))});`);
       if (shouldGenerateValue(w.charging, defaults, 'charging')) setters.push(`sgl_battery_set_charging(${obj(w)}, ${w.charging ? 'true' : 'false'});`);
       if (shouldGenerateValue(w.chargingColor, defaults, 'chargingColor')) setters.push(`sgl_battery_set_charging_color(${obj(w)}, ${hexToSglColor(w.chargingColor)});`);
       if (shouldGenerateValue(w.showPercentage, defaults, 'showPercentage')) setters.push(`sgl_battery_show_percentage(${obj(w)}, ${w.showPercentage ? 'true' : 'false'});`);
@@ -2702,7 +2841,6 @@ function getSglSetters(w, project) {
       if (shouldGenerateValue(w.bgColor, defaults, 'bgColor') && !w.bgTransparent) setters.push(`sgl_textline_set_bg_color(${obj(w)}, ${hexToSglColor(w.bgColor)});`);
       if (w.bgTransparent) setters.push(`sgl_textline_set_bg_transparent(${obj(w)});`);
       if (shouldGenerateValue(w.radius, defaults, 'radius')) setters.push(`sgl_textline_set_radius(${obj(w)}, ${w.radius});`);
-      if (shouldGenerateValue(w.edgeMargin, defaults, 'edgeMargin')) setters.push(`sgl_textline_set_edge_margin(${obj(w)}, ${w.edgeMargin});`);
       if (shouldGenerateValue(w.lineMargin, defaults, 'lineMargin')) setters.push(`sgl_textline_set_line_margin(${obj(w)}, ${w.lineMargin});`);
       if (shouldGenerateValue(w.alpha, defaults, 'alpha')) setters.push(`sgl_textline_set_alpha(${obj(w)}, ${w.alpha});`);
       break;
@@ -2727,17 +2865,167 @@ function getSglSetters(w, project) {
       if (shouldGenerateValue(w.alpha, defaults, 'alpha')) setters.push(`sgl_textlist_set_alpha(${obj(w)}, ${w.alpha});`);
       break;
 
-    case 'viewlist':
-      if (shouldGenerateValue(w.bgColor, defaults, 'bgColor')) setters.push(`sgl_viewlist_set_bg_color(${obj(w)}, ${hexToSglColor(w.bgColor)});`);
-      if (shouldGenerateValue(w.borderColor, defaults, 'borderColor')) setters.push(`sgl_viewlist_set_border_color(${obj(w)}, ${hexToSglColor(w.borderColor)});`);
-      if (shouldGenerateValue(w.borderWidth, defaults, 'borderWidth')) setters.push(`sgl_viewlist_set_border_width(${obj(w)}, ${w.borderWidth});`);
-      if (shouldGenerateValue(w.radius, defaults, 'radius')) setters.push(`sgl_viewlist_set_radius(${obj(w)}, ${w.radius});`);
-      if (shouldGenerateValue(w.itemHeight, defaults, 'itemHeight')) setters.push(`sgl_viewlist_set_item_height(${obj(w)}, ${w.itemHeight});`);
-      if (shouldGenerateValue(w.itemMarginX, defaults, 'itemMarginX') || shouldGenerateValue(w.itemMarginY, defaults, 'itemMarginY')) {
-        setters.push(`sgl_viewlist_set_item_margin(${obj(w)}, ${w.itemMarginX || 0}, ${w.itemMarginY || 0});`);
+    case 'calendar':
+      if (shouldGenerateFont(w, defaults)) setters.push(`sgl_calendar_set_font(${obj(w)}, &${getWidgetFontId(w, project)});`);
+      setters.push(`sgl_calendar_set_date(${obj(w)}, ${w.year || 2026}, ${w.month || 1}, ${w.day || 1});`);
+      if (w.todayDay) setters.push(`sgl_calendar_set_today(${obj(w)}, ${w.todayYear || w.year || 2026}, ${w.todayMonth || w.month || 1}, ${w.todayDay});`);
+      if (shouldGenerateValue(w.bgColor, defaults, 'bgColor')) setters.push(`sgl_calendar_set_bg_color(${obj(w)}, ${hexToSglColor(w.bgColor)});`);
+      if (shouldGenerateValue(w.textColor, defaults, 'textColor')) setters.push(`sgl_calendar_set_text_color(${obj(w)}, ${hexToSglColor(w.textColor)});`);
+      if (shouldGenerateValue(w.weekdayColor, defaults, 'weekdayColor')) setters.push(`sgl_calendar_set_weekday_color(${obj(w)}, ${hexToSglColor(w.weekdayColor)});`);
+      if (shouldGenerateValue(w.otherMonthColor, defaults, 'otherMonthColor')) setters.push(`sgl_calendar_set_other_month_color(${obj(w)}, ${hexToSglColor(w.otherMonthColor)});`);
+      if (shouldGenerateValue(w.highlightColor, defaults, 'highlightColor')) setters.push(`sgl_calendar_set_highlight_color(${obj(w)}, ${hexToSglColor(w.highlightColor)});`);
+      if (shouldGenerateValue(w.selTextColor, defaults, 'selTextColor')) setters.push(`sgl_calendar_set_sel_text_color(${obj(w)}, ${hexToSglColor(w.selTextColor)});`);
+      if (shouldGenerateValue(w.alpha, defaults, 'alpha')) setters.push(`sgl_calendar_set_alpha(${obj(w)}, ${w.alpha});`);
+      break;
+
+    case 'barcode':
+      if (shouldGenerateFont(w, defaults)) setters.push(`sgl_barcode_set_font(${obj(w)}, &${getWidgetFontId(w, project)});`);
+      if (w.text) setters.push(`sgl_barcode_set_text(${obj(w)}, "${escapeStr(w.text)}");`);
+      if (shouldGenerateValue(w.barcodeType, defaults, 'barcodeType')) setters.push(`sgl_barcode_set_type(${obj(w)}, ${Number(w.barcodeType) || 0});`);
+      if (shouldGenerateValue(w.moduleWidth, defaults, 'moduleWidth')) setters.push(`sgl_barcode_set_module_width(${obj(w)}, ${w.moduleWidth || 0});`);
+      if (shouldGenerateValue(w.moduleMax, defaults, 'moduleMax')) setters.push(`sgl_barcode_set_module_max(${obj(w)}, ${w.moduleMax || 3});`);
+      if (shouldGenerateValue(w.quietZone, defaults, 'quietZone')) setters.push(`sgl_barcode_set_quiet_zone(${obj(w)}, ${w.quietZone || 0});`);
+      if (shouldGenerateValue(w.barHeight, defaults, 'barHeight')) setters.push(`sgl_barcode_set_bar_height(${obj(w)}, ${w.barHeight || 0});`);
+      if (shouldGenerateValue(w.barColor, defaults, 'barColor')) setters.push(`sgl_barcode_set_bar_color(${obj(w)}, ${hexToSglColor(w.barColor)});`);
+      if (shouldGenerateValue(w.bgColor, defaults, 'bgColor')) setters.push(`sgl_barcode_set_bg_color(${obj(w)}, ${hexToSglColor(w.bgColor)});`);
+      if (shouldGenerateValue(w.showText, defaults, 'showText')) setters.push(`sgl_barcode_set_show_text(${obj(w)}, ${w.showText ? 'true' : 'false'});`);
+      if (shouldGenerateValue(w.alignMode, defaults, 'alignMode')) setters.push(`sgl_barcode_set_align(${obj(w)}, ${Number(w.alignMode) || 0});`);
+      if (shouldGenerateValue(w.alpha, defaults, 'alpha')) setters.push(`sgl_barcode_set_alpha(${obj(w)}, ${w.alpha});`);
+      break;
+
+    case 'digitalclock':
+      if (shouldGenerateFont(w, defaults)) setters.push(`sgl_digitalclock_set_font(${obj(w)}, &${getWidgetFontId(w, project)});`);
+      if (shouldGenerateValue(w.hour, defaults, 'hour') || shouldGenerateValue(w.minute, defaults, 'minute') || shouldGenerateValue(w.second, defaults, 'second')) {
+        setters.push(`sgl_digitalclock_set_time(${obj(w)}, ${w.hour || 0}, ${w.minute || 0}, ${w.second || 0});`);
       }
-      if (shouldGeneratePixmap(w.pixmap)) setters.push(`sgl_viewlist_set_pixmap(${obj(w)}, &${pixmapVarName(w.pixmap, w.pixmapFormat)});`);
-      if (shouldGenerateValue(w.alpha, defaults, 'alpha')) setters.push(`sgl_viewlist_set_alpha(${obj(w)}, ${w.alpha});`);
+      if (shouldGenerateValue(w.cardColor, defaults, 'cardColor')) setters.push(`sgl_digitalclock_set_card_color(${obj(w)}, ${hexToSglColor(w.cardColor)});`);
+      if (shouldGenerateValue(w.textColor, defaults, 'textColor')) setters.push(`sgl_digitalclock_set_text_color(${obj(w)}, ${hexToSglColor(w.textColor)});`);
+      if (shouldGenerateValue(w.flipColor, defaults, 'flipColor')) setters.push(`sgl_digitalclock_set_flip_color(${obj(w)}, ${hexToSglColor(w.flipColor)});`);
+      if (shouldGenerateValue(w.flipTextColor, defaults, 'flipTextColor')) setters.push(`sgl_digitalclock_set_flip_text_color(${obj(w)}, ${hexToSglColor(w.flipTextColor)});`);
+      if (shouldGenerateValue(w.flipContrast, defaults, 'flipContrast')) setters.push(`sgl_digitalclock_set_flip_contrast(${obj(w)}, ${w.flipContrast});`);
+      if (shouldGenerateValue(w.flipTime, defaults, 'flipTime')) setters.push(`sgl_digitalclock_set_flip_time(${obj(w)}, ${w.flipTime});`);
+      if (w.radius != null && Number(w.radius) >= 0) setters.push(`sgl_digitalclock_set_radius(${obj(w)}, ${w.radius});`);
+      if (shouldGenerateValue(w.alpha, defaults, 'alpha')) setters.push(`sgl_digitalclock_set_alpha(${obj(w)}, ${w.alpha});`);
+      break;
+
+    case 'menu':
+      if (shouldGenerateFont(w, defaults)) setters.push(`sgl_menu_set_font(${obj(w)}, &${getWidgetFontId(w, project)});`);
+      if (shouldGenerateValue(w.bgColor, defaults, 'bgColor')) setters.push(`sgl_menu_set_bg_color(${obj(w)}, ${hexToSglColor(w.bgColor)});`);
+      if (shouldGenerateValue(w.textColor, defaults, 'textColor')) setters.push(`sgl_menu_set_text_color(${obj(w)}, ${hexToSglColor(w.textColor)});`);
+      if (shouldGenerateValue(w.titleBgColor, defaults, 'titleBgColor') || shouldGenerateValue(w.titleTextColor, defaults, 'titleTextColor')) {
+        setters.push(`sgl_menu_set_title_color(${obj(w)}, ${hexToSglColor(w.titleBgColor)}, ${hexToSglColor(w.titleTextColor)});`);
+      }
+      if (shouldGenerateValue(w.cardColor, defaults, 'cardColor') || shouldGenerateValue(w.cardBorderColor, defaults, 'cardBorderColor') || shouldGenerateValue(w.cardRadius, defaults, 'cardRadius')) {
+        const cardRadius = Number.isFinite(Number(w.cardRadius)) ? Number(w.cardRadius) : 4;
+        setters.push(`sgl_menu_set_card_style(${obj(w)}, ${hexToSglColor(w.cardColor)}, ${hexToSglColor(w.cardBorderColor)}, ${cardRadius});`);
+      }
+      if (shouldGenerateValue(w.selectedColor, defaults, 'selectedColor') || shouldGenerateValue(w.selTextColor, defaults, 'selTextColor') || shouldGenerateValue(w.cardBorderWidth, defaults, 'cardBorderWidth')) {
+        const borderW = Number.isFinite(Number(w.cardBorderWidth)) ? Number(w.cardBorderWidth) : 2;
+        setters.push(`sgl_menu_set_sel_style(${obj(w)}, ${hexToSglColor(w.selectedColor)}, ${hexToSglColor(w.selectedColor)}, ${hexToSglColor(w.selTextColor)}, ${borderW});`);
+      }
+      if (shouldGenerateValue(w.cardHPad, defaults, 'cardHPad')) {
+        setters.push(`((sgl_menu_t *)${obj(w)})->card_hpad = ${Number.isFinite(Number(w.cardHPad)) ? Number(w.cardHPad) : 6}; sgl_obj_set_dirty(${obj(w)});`);
+      }
+      if (shouldGenerateValue(w.alpha, defaults, 'alpha')) setters.push(`sgl_menu_set_alpha(${obj(w)}, ${w.alpha});`);
+      break;
+
+    case 'slimlabel': {
+      const fontId = shouldGenerateFont(w, defaults) ? getWidgetFontId(w, project) : getBuiltinDefaultFontId();
+      setters.push(`static const slimlabel_style_t ${obj(w)}_style = {`);
+      setters.push(`    .color = ${hexToSglColor(w.textColor || '#000000')},`);
+      setters.push(`    .bg_color = ${hexToSglColor(w.bgColor || '#000000')},`);
+      setters.push(`    .font = &${fontId},`);
+      setters.push(`    .alpha = ${w.alpha != null ? w.alpha : 255},`);
+      setters.push(`    .align = SGL_ALIGN_${mapSglAlign(w.align)},`);
+      setters.push(`    .bg_flag = ${w.bgFlag ? 1 : 0},`);
+      setters.push(`    .long_mode = 0,`);
+      setters.push(`};`);
+      setters.push(`sgl_slimlabel_set_style(${obj(w)}, &${obj(w)}_style);`);
+      if (w.text) setters.push(`sgl_slimlabel_set_text(${obj(w)}, "${escapeStr(w.text)}");`);
+      if (shouldGenerateValue(w.radius, defaults, 'radius')) setters.push(`sgl_obj_set_radius(${obj(w)}, ${w.radius || 0});`);
+      break;
+    }
+
+    case 'span':
+      if (w.bgFlag) {
+        setters.push(`sgl_span_set_bg_color(${obj(w)}, ${hexToSglColor(w.bgColor || '#FFFFFF')});`);
+      }
+      if (shouldGenerateValue(w.spanAlign, defaults, 'spanAlign')) setters.push(`sgl_span_set_align(${obj(w)}, ${Number(w.spanAlign) || 0});`);
+      if (shouldGenerateValue(w.overflow, defaults, 'overflow')) setters.push(`sgl_span_set_overflow(${obj(w)}, ${Number(w.overflow) || 0});`);
+      if (shouldGenerateValue(w.lineSpace, defaults, 'lineSpace')) setters.push(`sgl_span_set_line_space(${obj(w)}, ${w.lineSpace || 0});`);
+      if (shouldGenerateValue(w.indent, defaults, 'indent')) setters.push(`sgl_span_set_indent(${obj(w)}, ${w.indent || 0});`);
+      if (shouldGenerateValue(w.radius, defaults, 'radius')) setters.push(`sgl_span_set_radius(${obj(w)}, ${w.radius || 0});`);
+      if (shouldGenerateValue(w.alpha, defaults, 'alpha')) setters.push(`sgl_span_set_alpha(${obj(w)}, ${w.alpha});`);
+      String(w.spans || '').split(/\n/).map(s => s.trim()).filter(Boolean).slice(0, 8).forEach(line => {
+        const parts = line.split('|');
+        const fontId = shouldGenerateFont(w, defaults) ? `&${getWidgetFontId(w, project)}` : 'NULL';
+        const text = escapeStr(parts[0] || '');
+        const color = hexToSglColor(parts[1] || '#000000');
+        if (parts[2]) setters.push(`sgl_span_add_span_bg(${obj(w)}, "${text}", ${fontId}, ${color}, ${hexToSglColor(parts[2])});`);
+        else setters.push(`sgl_span_add_span(${obj(w)}, "${text}", ${fontId}, ${color});`);
+      });
+      break;
+
+    case 'table': {
+      const rows = String(w.tableCells || '').split(/\n/).map(r => r.split('|').map(c => c.trim())).filter(r => r.some(c => c !== ''));
+      const cols = Math.max(1, ...rows.map(r => r.length), 1);
+      if (shouldGenerateFont(w, defaults)) setters.push(`sgl_table_set_font(${obj(w)}, &${getWidgetFontId(w, project)});`);
+      setters.push(`sgl_table_set_row_num(${obj(w)}, ${rows.length});`);
+      setters.push(`sgl_table_set_col_num(${obj(w)}, ${cols});`);
+      if (rows.length) {
+        const flat = rows.map(r => {
+          const line = r.slice();
+          while (line.length < cols) line.push('');
+          return line.slice(0, cols).map(c => `"${escapeStr(c)}"`).join(', ');
+        }).join(', ');
+        setters.push(`static const char *${obj(w)}_cells[] = { ${flat} };`);
+        setters.push(`sgl_table_set_cells(${obj(w)}, ${obj(w)}_cells);`);
+      }
+      if (shouldGenerateValue(w.header, defaults, 'header')) setters.push(`sgl_table_set_header(${obj(w)}, ${w.header ? 'true' : 'false'});`);
+      if (shouldGenerateValue(w.zebra, defaults, 'zebra')) setters.push(`sgl_table_set_zebra(${obj(w)}, ${w.zebra ? 'true' : 'false'});`);
+      if (w.rowHeight) setters.push(`sgl_table_set_row_height(${obj(w)}, ${w.rowHeight});`);
+      if (shouldGenerateValue(w.cellPadding, defaults, 'cellPadding')) setters.push(`sgl_table_set_cell_padding(${obj(w)}, ${w.cellPadding || 0});`);
+      if (shouldGenerateValue(w.bgColor, defaults, 'bgColor')) setters.push(`sgl_table_set_bg_color(${obj(w)}, ${hexToSglColor(w.bgColor)});`);
+      if (shouldGenerateValue(w.headerColor, defaults, 'headerColor')) setters.push(`sgl_table_set_header_color(${obj(w)}, ${hexToSglColor(w.headerColor)});`);
+      if (shouldGenerateValue(w.lineColor, defaults, 'lineColor')) setters.push(`sgl_table_set_line_color(${obj(w)}, ${hexToSglColor(w.lineColor)});`);
+      if (shouldGenerateValue(w.gridWidth, defaults, 'gridWidth')) setters.push(`sgl_table_set_line_width(${obj(w)}, ${w.gridWidth || 0});`);
+      if (shouldGenerateValue(w.textColor, defaults, 'textColor')) setters.push(`sgl_table_set_text_color(${obj(w)}, ${hexToSglColor(w.textColor)});`);
+      if (shouldGenerateValue(w.selectedColor, defaults, 'selectedColor')) setters.push(`sgl_table_set_selected_color(${obj(w)}, ${hexToSglColor(w.selectedColor)});`);
+      if (shouldGenerateValue(w.selTextColor, defaults, 'selTextColor')) setters.push(`sgl_table_set_selected_text_color(${obj(w)}, ${hexToSglColor(w.selTextColor)});`);
+      if (shouldGenerateValue(w.borderWidth, defaults, 'borderWidth')) setters.push(`sgl_table_set_border_width(${obj(w)}, ${w.borderWidth});`);
+      if (shouldGenerateValue(w.borderColor, defaults, 'borderColor')) setters.push(`sgl_table_set_border_color(${obj(w)}, ${hexToSglColor(w.borderColor)});`);
+      if (w.radius) setters.push(`sgl_obj_set_radius(${obj(w)}, ${w.radius});`);
+      if (w.selectedRow != null && Number(w.selectedRow) >= 0) setters.push(`sgl_table_set_selected_row(${obj(w)}, ${Number(w.selectedRow)});`);
+      if (shouldGenerateValue(w.alpha, defaults, 'alpha')) setters.push(`sgl_table_set_alpha(${obj(w)}, ${w.alpha});`);
+      break;
+    }
+
+    case 'toast':
+      if (shouldGenerateFont(w, defaults)) setters.push(`sgl_toast_set_font(${obj(w)}, &${getWidgetFontId(w, project)});`);
+      if (w.text) setters.push(`sgl_toast_set_text(${obj(w)}, "${escapeStr(w.text)}");`);
+      if (shouldGenerateValue(w.bgColor, defaults, 'bgColor')) setters.push(`sgl_toast_set_bg_color(${obj(w)}, ${hexToSglColor(w.bgColor)});`);
+      if (shouldGenerateValue(w.textColor, defaults, 'textColor')) setters.push(`sgl_toast_set_text_color(${obj(w)}, ${hexToSglColor(w.textColor)});`);
+      if (shouldGenerateValue(w.alpha, defaults, 'alpha')) setters.push(`sgl_toast_set_alpha(${obj(w)}, ${w.alpha});`);
+      if (shouldGenerateValue(w.holdMs, defaults, 'holdMs')) setters.push(`sgl_toast_set_duration(${obj(w)}, ${w.holdMs});`);
+      if (shouldGenerateValue(w.fadeMs, defaults, 'fadeMs')) setters.push(`sgl_toast_set_fade_time(${obj(w)}, ${w.fadeMs});`);
+      if (shouldGenerateValue(w.radius, defaults, 'radius')) setters.push(`sgl_obj_set_radius(${obj(w)}, ${w.radius});`);
+      setters.push(`sgl_toast_show(${obj(w)});`);
+      break;
+
+    case 'winslate':
+      if (shouldGenerateFont(w, defaults)) setters.push(`sgl_winslate_set_title_font(${obj(w)}, &${getWidgetFontId(w, project)});`);
+      if (w.titleText) setters.push(`sgl_winslate_set_title_text(${obj(w)}, "${escapeStr(w.titleText)}");`);
+      if (shouldGenerateValue(w.titleTextColor, defaults, 'titleTextColor')) setters.push(`sgl_winslate_set_title_text_color(${obj(w)}, ${hexToSglColor(w.titleTextColor)});`);
+      if (shouldGenerateValue(w.titleBgColor, defaults, 'titleBgColor')) setters.push(`sgl_winslate_set_title_bg_color(${obj(w)}, ${hexToSglColor(w.titleBgColor)});`);
+      if (shouldGenerateValue(w.bodyColor, defaults, 'bodyColor')) setters.push(`sgl_winslate_set_body_color(${obj(w)}, ${hexToSglColor(w.bodyColor)});`);
+      if (shouldGenerateValue(w.borderColor, defaults, 'borderColor')) setters.push(`sgl_winslate_set_border_color(${obj(w)}, ${hexToSglColor(w.borderColor)});`);
+      if (shouldGenerateValue(w.borderWidth, defaults, 'borderWidth')) {
+        const borderW = Number.isFinite(Number(w.borderWidth)) ? Number(w.borderWidth) : 1;
+        setters.push(`((sgl_winslate_t *)${obj(w)})->chrome.border_width = ${borderW};`);
+        setters.push(`sgl_obj_set_border_width(${obj(w)}, ${borderW});`);
+      }
+      if (shouldGenerateValue(w.titleHeight, defaults, 'titleHeight')) setters.push(`sgl_winslate_set_title_height(${obj(w)}, ${w.titleHeight});`);
+      if (shouldGenerateValue(w.alpha, defaults, 'alpha')) setters.push(`sgl_winslate_set_alpha(${obj(w)}, ${w.alpha});`);
       break;
 
     case 'arc':
@@ -2791,35 +3079,26 @@ function getSglSetters(w, project) {
       break;
 
     case 'scope': {
-      // 对齐 sgl_scope.h：set_buffers / set_vrange / 颜色边框 alpha
+      // sgl_scope_set_waveform_buffers(obj, int16_t*, count)；颜色按通道设置
       const chCount = Math.max(1, Math.min(4, Number(w.channelCount) || 1));
       const borderW = (w.borderWidth != null) ? Number(w.borderWidth) : 1;
       const plotW = Math.max(1, (Number(w.width) || 200) - 2 * Math.max(0, borderW));
       const objName = obj(w);
       const customData = isValidCIdentifier(w.dataBuffer) ? String(w.dataBuffer).trim() : '';
-      const customColors = isValidCIdentifier(w.waveColorsBuffer) ? String(w.waveColorsBuffer).trim() : '';
       const dataName = customData || `${objName}_data`;
-      const colorsName = customColors || `${objName}_colors`;
       const defaultCols = ['#00FF00', '#FF0000', '#0000FF', '#FFFF00'];
       const cols = String(w.channelWaveformColors || '#00FF00').split(';').map(s => s.trim()).filter(Boolean);
+      const waveW = Math.max(1, Math.min(16, Number(w.waveformWidth) || 1));
 
       if (!customData) {
         setters.push(`static int16_t ${dataName}[${chCount} * ${plotW}];`);
       }
-      if (!customColors) {
-        const inits = [];
-        for (let i = 0; i < chCount; i++) {
-          inits.push(hexToSglColor(cols[i] || defaultCols[i] || '#00FF00'));
-        }
-        setters.push(`static sgl_color_t ${colorsName}[${chCount}] = { ${inits.join(', ')} };`);
-      }
-      setters.push(`sgl_scope_set_buffers(${objName}, ${dataName}, ${colorsName}, ${chCount});`);
-
-      // 外部颜色数组时，用 setter 写入各通道颜色
-      if (customColors) {
-        for (let i = 0; i < chCount; i++) {
-          const c = cols[i] || defaultCols[i] || '#00FF00';
-          setters.push(`sgl_scope_set_channel_waveform_color(${objName}, ${i}, ${hexToSglColor(c)});`);
+      setters.push(`sgl_scope_set_waveform_buffers(${objName}, ${dataName}, ${chCount});`);
+      for (let i = 0; i < chCount; i++) {
+        const c = cols[i] || defaultCols[i] || '#00FF00';
+        setters.push(`sgl_scope_set_waveform_color(${objName}, ${i}, ${hexToSglColor(c)});`);
+        if (waveW !== 1) {
+          setters.push(`sgl_scope_set_waveform_width(${objName}, ${i}, ${waveW});`);
         }
       }
 
@@ -2834,6 +3113,12 @@ function getSglSetters(w, project) {
 
       if (shouldGenerateValue(w.bgColor, defaults, 'bgColor')) setters.push(`sgl_scope_set_bg_color(${objName}, ${hexToSglColor(w.bgColor)});`);
       if (shouldGenerateValue(w.gridColor, defaults, 'gridColor')) setters.push(`sgl_scope_set_grid_color(${objName}, ${hexToSglColor(w.gridColor)});`);
+      {
+        const dashed = w.gridDashed != null ? !!w.gridDashed : (Number(w.gridLine) === 1);
+        if (w.gridDashed != null || Number(w.gridLine) === 1) {
+          setters.push(`sgl_scope_set_grid_dashed(${objName}, ${dashed ? 1 : 0});`);
+        }
+      }
       if (shouldGenerateValue(w.borderColor, defaults, 'borderColor')) setters.push(`sgl_scope_set_border_color(${objName}, ${hexToSglColor(w.borderColor)});`);
       if (shouldGenerateValue(w.borderWidth, defaults, 'borderWidth')) setters.push(`sgl_scope_set_border_width(${objName}, ${borderW});`);
       if (shouldGenerateValue(w.alpha, defaults, 'alpha')) setters.push(`sgl_scope_set_alpha(${objName}, ${w.alpha});`);
@@ -2996,7 +3281,11 @@ function getSglSetters(w, project) {
           if (shouldGenerateValue(w.seriesPointStyle, defaults, 'seriesPointStyle') && w.seriesPointStyle) {
             w.seriesPointStyle.split(';').map(s => s.trim()).filter(s => s).forEach((style, idx) => {
               const [shape, radius] = style.split(',').map(s => s.trim());
-              setters.push(`${prefix}_set_series_point_style(${obj(w)}, ${idx}, ${Number(shape) || 1}, ${Number(radius) || 3});`);
+              const shapeNum = Number(shape);
+              const radiusNum = Number(radius);
+              const shapeArg = Number.isFinite(shapeNum) ? shapeNum : 1;
+              const radiusArg = Number.isFinite(radiusNum) && radiusNum > 0 ? radiusNum : 3;
+              setters.push(`${prefix}_set_series_point_style(${obj(w)}, ${idx}, ${shapeArg}, ${radiusArg});`);
               setters.push(`${prefix}_enable_series_points(${obj(w)}, ${idx}, true);`);
             });
           }
@@ -3172,7 +3461,6 @@ function getSglSetters(w, project) {
       if (shouldGenerateValue(w.minPtrWidth, defaults, 'minPtrWidth')) setters.push(`sgl_analogclock_set_min_ptr_width(${obj(w)}, ${w.minPtrWidth});`);
       if (shouldGenerateValue(w.secPtrWidth, defaults, 'secPtrWidth')) setters.push(`sgl_analogclock_set_sec_ptr_width(${obj(w)}, ${w.secPtrWidth});`);
       if (shouldGenerateValue(w.scaleWidth, defaults, 'scaleWidth')) setters.push(`sgl_analogclock_set_scale_width(${obj(w)}, ${w.scaleWidth});`);
-      // SGL 无公开 set_scale_length，结构体字段 scale_len 公开可写
       if (shouldGenerateValue(w.scaleLength, defaults, 'scaleLength')) {
         setters.push(`((sgl_analogclock_t *)${obj(w)})->scale_len = ${w.scaleLength}; sgl_obj_set_dirty(${obj(w)});`);
       }
@@ -3180,11 +3468,6 @@ function getSglSetters(w, project) {
       if (shouldGenerateValue(w.alpha, defaults, 'alpha')) setters.push(`sgl_analogclock_set_alpha(${obj(w)}, ${w.alpha});`);
       break;
 
-    case 'canvas':
-      // 绘制回调和私有数据必须始终生成 API；未填写时使用 NULL
-      setters.push(`sgl_canvas_set_painter_cb(${obj(w)}, ${w.painterCb || 'NULL'});`);
-      setters.push(`sgl_canvas_set_private(${obj(w)}, ${w.privateData || 'NULL'});`);
-      break;
 
     case 'statusbar':
       if (shouldGenerateValue(w.bgColor, defaults, 'bgColor')) setters.push(`sgl_statusbar_set_bg_color(${obj(w)}, ${hexToSglColor(w.bgColor)});`);
