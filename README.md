@@ -2,6 +2,14 @@
 
 > 面向 [SGL](https://github.com/sgl-org/sgl) 嵌入式图形库的可视化界面设计器，支持拖拽设计、实时预览、一键生成 C 代码、自动编译并启动 SDL2 仿真器。
 
+## 界面截图
+
+| 首页 | 编辑器 |
+| --- | --- |
+| ![首页](docs/screenshots/home.png) | ![编辑器](docs/screenshots/editor.png) |
+
+![代码生成](docs/screenshots/code.png)
+
 ## ⚠️ 非官方声明
 
 - 本项目是 **非官方社区维护版本**，基于原作者 [Jialiangbo/sgl-ui-designer](https://github.com/Jialiangbo/sgl-ui-designer)（MIT 许可）修改而来。
