@@ -48,3 +48,8 @@ build_and_run.bat
 SGL_Widget_API_Scan.md
 SGL_Widget_Comparison_Report.md
 src/_new_func.tmp.js
+
+# 构建/运行临时产物
+*.dmp
+*.patch
+LATEST_SGL_COMPAT.patch

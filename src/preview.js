@@ -4201,7 +4201,6 @@ function renderPreviewWidget(el, w, z, renderSize, page) {
       const acHourCol = R.hexToColor(w.hourPtrColor || '#FFFFFF');
       const acMinCol = R.hexToColor(w.minPtrColor || '#FFFFFF');
       const acSecCol = R.hexToColor(w.secPtrColor || '#FF0000');
-      const acHubCol = R.hexToColor(w.hubColor || '#FF0000');
       const acScaleW = w.scaleWidth != null ? w.scaleWidth : 1;
       const acScaleLen = Math.max(w.scaleLength != null ? w.scaleLength : 8, 4);
       const acHourW = w.hourPtrWidth != null ? w.hourPtrWidth : 5;
@@ -4315,8 +4314,9 @@ function renderPreviewWidget(el, w, z, renderSize, page) {
         R.drawLine(surf, sx, sy, px, py, acSecW, acSecCol, alpha);
       }
 
-      // 7. hub 第二层 (hubColor, hub_r) + 第三层 (bgColor, hub_r-2) - 秒针后画
-      R.drawFillCircle(surf, cx - 1, cy - 1, acHubR, acHubCol, alpha);
+      // 7. hub 第二层 (secPtrColor, hub_r) + 第三层 (bgColor, hub_r-2) - 秒针后画
+      //    新版 SGL 已移除 hub_color 字段，中心点改由 min/sec 指针色与背景色绘制
+      R.drawFillCircle(surf, cx - 1, cy - 1, acHubR, acSecCol, alpha);
       if (acHubR - 2 > 0) {
         R.drawFillCircle(surf, cx - 1, cy - 1, acHubR - 2, acBg, alpha);
       }

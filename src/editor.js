@@ -4071,7 +4071,7 @@ function renderWidgetVisual(el, w, renderSize) {
       // 对齐 sgl_spectrum.c：间距默认 4、均分居中；柱值按 0-100 百分比换成像素高度
       const specAlpha = alpha;
       const specBarColor = SGLR.hexToColor(p('barColor', '#000000'));
-      const specBarNum = Math.max(1, Math.min(64, p('barNum', 12) || 12));
+      const specBarNum = Math.max(1, Math.min(128, p('barNum', 12) || 12));
       const specHatHeight = p('barHatHeight', 3);
       const specMode = p('barMode', 2);
       const specGap = p('barGap', 4);
@@ -4217,7 +4217,6 @@ function renderWidgetVisual(el, w, renderSize) {
       const acHourCol = SGLR.hexToColor(p('hourPtrColor', '#FFFFFF'));
       const acMinCol = SGLR.hexToColor(p('minPtrColor', '#FFFFFF'));
       const acSecCol = SGLR.hexToColor(p('secPtrColor', '#FF0000'));
-      const acHubCol = SGLR.hexToColor(p('hubColor', '#FF0000'));
       const acScaleW = p('scaleWidth', 1);
       const acScaleLen = Math.max(p('scaleLength', 8), 4);
       const acHourW = p('hourPtrWidth', 5);
@@ -4342,8 +4341,9 @@ function renderWidgetVisual(el, w, renderSize) {
         SGLR.drawLine(surf, sx, sy, px, py, acSecW, acSecCol, alpha);
       }
 
-      // 7. hub 第二层 (hubColor, hub_r) + 第三层 (bgColor, hub_r-2) - 秒针后画
-      SGLR.drawFillCircle(surf, cx - 1, cy - 1, acHubR, acHubCol, alpha);
+      // 7. hub 第二层 (secPtrColor, hub_r) + 第三层 (bgColor, hub_r-2) - 秒针后画
+      //    新版 SGL 已移除 hub_color 字段，中心点改由 min/sec 指针色与背景色绘制
+      SGLR.drawFillCircle(surf, cx - 1, cy - 1, acHubR, acSecCol, alpha);
       if (acHubR - 2 > 0) {
         SGLR.drawFillCircle(surf, cx - 1, cy - 1, acHubR - 2, acBg, alpha);
       }

@@ -45,21 +45,17 @@ function ensureSglConfig() {
       dirty_area_trace_color: '#000000',
       monitor_trace: 0,
       pixmap_bilinear_interp: 0,
-      animation: 1,
-      debug: 1,
       log_color: 1,
       log_level: 0,
       obj_use_name: 0,
       font_compressed: 0,
       font_small_table: 0,
       flash_font: 0,
-      flash_font_glyph_buf_size: 512,
+      flash_font_glyph_buf_size: 1024,
       flash_font_base_addr: '0x00100000',
       boot_logo: 0,
-      theme_dark: 0,
       heap_algo: 'lwmem',
       heap_memory_size: 10240,
-      label_rotation: 0,
       font_song23: 0,
       font_consolas14: 0,
       font_consolas23: 0,
@@ -78,7 +74,8 @@ function ensureSglConfig() {
     if (cfg.pixmap_bilinear_interp == null) cfg.pixmap_bilinear_interp = 0;
     if (cfg.font_small_table == null) cfg.font_small_table = 0;
     if (cfg.flash_font == null) cfg.flash_font = 0;
-    if (cfg.flash_font_glyph_buf_size == null) cfg.flash_font_glyph_buf_size = 512;
+    if (cfg.flash_font_glyph_buf_size == null) cfg.flash_font_glyph_buf_size = 1024;
+    if (cfg.mouse_cursor == null) cfg.mouse_cursor = 0;
     if (cfg.flash_font_base_addr == null || cfg.flash_font_base_addr === '') cfg.flash_font_base_addr = '0x00100000';
   }
 }

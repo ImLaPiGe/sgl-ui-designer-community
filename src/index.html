@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SGL UI Designer - 首页</title>
+  <title>SGL UI Designer 社区版 - 首页</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -23,12 +23,12 @@
   <div class="app-main">
     <div class="home-container">
       <div class="home-hero">
-        <h1 class="home-title">SGL UI Designer</h1>
-        <p class="home-subtitle">专为 SGL 图形库打造的视觉化界面设计工具</p>
+        <h1 class="home-title">SGL UI Designer <span class="community-badge" title="非官方社区维护版本">社区版</span></h1>
+        <p class="home-subtitle">专为 SGL 图形库打造的视觉化界面设计工具 · 非官方社区维护版本</p>
         <div class="hero-buttons">
           <button class="btn btn-primary" id="btn-new-project">创建新项目</button>
           <button class="btn" id="btn-open-project">打开项目</button>
-          <button class="btn" id="btn-repo">📦 设计器仓库</button>
+          <button class="btn" id="btn-repo">📦 社区版仓库</button>
           <button class="btn" id="btn-sgl-repo">📦 SGL 仓库</button>
         </div>
       </div>
@@ -84,6 +84,10 @@
           </div>
         </div>
       </div>
+
+      <p class="home-disclaimer">
+        本项目是非官方社区版，基于 <a href="#" id="link-upstream" class="home-link">Jialiangbo/sgl-ui-designer</a>（MIT）修改，与 SGL 官方组织无隶属关系。
+      </p>
     </div>
   </div>
 

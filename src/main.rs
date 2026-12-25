@@ -602,6 +602,9 @@ struct SglConfig {
     monitor_trace: i32,
     #[serde(rename = "pixmap_bilinear_interp", default)]
     pixmap_bilinear_interp: i32,
+    /// CONFIG_SGL_MOUSE_CURSOR：鼠标光标显示（新版 SGL 配置项）
+    #[serde(rename = "mouse_cursor", default)]
+    mouse_cursor: i32,
     #[serde(rename = "font_small_table", default)]
     font_small_table: i32,
     /// CONFIG_SGL_FLASH_FONT：字模 bitmap 存外闪
@@ -628,7 +631,7 @@ fn default_dirty_area_trace_color() -> String {
 }
 
 fn default_flash_font_glyph_buf_size() -> i32 {
-    512
+    1024
 }
 
 fn default_flash_font_base_addr() -> String {
@@ -1739,21 +1742,6 @@ fn collect_pixmaps(project: &Project) -> Vec<(String, PixmapFormat)> {
                         };
                         if !icon.is_empty() {
                             let path = icon.to_string();
-                            if seen.insert((path.clone(), fmt)) {
-                                used.push((path, fmt));
-                            }
-                        }
-                    }
-                }
-            }
-            // tabview 页背景图
-            if w.widget_type == "tabview" {
-                if let Some(ref pages) = w.page_pixmaps {
-                    let fmt = PixmapFormat::from_str(w.pixmap_format.as_deref().unwrap_or("RGB565"));
-                    for p in pages.split(';') {
-                        let p = p.trim();
-                        if !p.is_empty() {
-                            let path = p.to_string();
                             if seen.insert((path.clone(), fmt)) {
                                 used.push((path, fmt));
                             }
@@ -3463,7 +3451,8 @@ fn emit_setters(code: &mut String, project: &Project, w: &Widget, obj: &str) {
                     }
                 }
             }
-            c!( "sgl_roller_set_visible_rows", w.visible_rows.map(|v| v as u8));
+            // 新版 SGL 已移除 sgl_roller_set_visible_rows（仅头文件残留声明、无实现），
+            // 可见行数由控件高度决定，这里不再生成该调用
             if let Some(v) = w.infinite_mode {
                 code.push_str(&format!("    sgl_roller_set_infinite_mode({}, {});\n", obj, if v { "true" } else { "false" }));
             }
@@ -4449,26 +4438,73 @@ fn check_github_reachable(window: &tauri::Window) -> bool {
     }
 }
 
+/// 仅在内容变化时写入文件，避免无谓刷新 mtime 导致增量构建重编译
+fn write_if_changed(path: &std::path::Path, bytes: &[u8]) -> Result<bool, String> {
+    if let Ok(existing) = std::fs::read(path) {
+        if existing == bytes {
+            return Ok(false);
+        }
+    }
+    if let Some(parent) = path.parent() {
+        if !parent.as_os_str().is_empty() {
+            let _ = std::fs::create_dir_all(parent);
+        }
+    }
+    std::fs::write(path, bytes)
+        .map_err(|e| format!("写入 {} 失败: {}", path.to_string_lossy(), e))?;
+    Ok(true)
+}
+
+/// 仅当内容不同时复制文件（保留未变化文件的时间戳）
+fn copy_file_if_changed(src: &std::path::Path, dst: &std::path::Path) -> Result<bool, String> {
+    let bytes = std::fs::read(src).map_err(|e| format!("读取 {} 失败: {}", src.to_string_lossy(), e))?;
+    write_if_changed(dst, &bytes)
+}
+
+/// 同步目录：只复制内容有变化的文件（保留未变化文件的时间戳，避免触发重编译），
+/// 并删除目标目录中源目录已不存在的陈旧文件
 fn copy_dir_contents(src: &std::path::Path, dst: &std::path::Path) -> Result<(), String> {
     std::fs::create_dir_all(dst)
         .map_err(|e| format!("创建目录 {} 失败: {}", dst.to_string_lossy(), e))?;
+    let mut src_names: Vec<std::ffi::OsString> = Vec::new();
     for entry in std::fs::read_dir(src)
         .map_err(|e| format!("读取目录 {} 失败: {}", src.to_string_lossy(), e))?
     {
         let entry = entry.map_err(|e| format!("读取目录项失败: {}", e))?;
         let src_path = entry.path();
-        let dst_path = dst.join(src_path.file_name().unwrap_or_default());
+        let name = entry.file_name();
+        src_names.push(name.clone());
+        let dst_path = dst.join(&name);
         if src_path.is_dir() {
             copy_dir_contents(&src_path, &dst_path)?;
         } else {
-            std::fs::copy(&src_path, &dst_path).map_err(|e| {
-                format!(
-                    "复制 {} 到 {} 失败: {}",
-                    src_path.to_string_lossy(),
-                    dst_path.to_string_lossy(),
-                    e
-                )
+            let bytes = std::fs::read(&src_path).map_err(|e| {
+                format!("读取 {} 失败: {}", src_path.to_string_lossy(), e)
             })?;
+            let same = std::fs::read(&dst_path).map(|d| d == bytes).unwrap_or(false);
+            if !same {
+                std::fs::write(&dst_path, &bytes).map_err(|e| {
+                    format!(
+                        "复制 {} 到 {} 失败: {}",
+                        src_path.to_string_lossy(),
+                        dst_path.to_string_lossy(),
+                        e
+                    )
+                })?;
+            }
+        }
+    }
+    if let Ok(entries) = std::fs::read_dir(dst) {
+        for entry in entries.flatten() {
+            let name = entry.file_name();
+            if !src_names.contains(&name) {
+                let p = entry.path();
+                if p.is_dir() {
+                    let _ = std::fs::remove_dir_all(&p);
+                } else {
+                    let _ = std::fs::remove_file(&p);
+                }
+            }
         }
     }
     Ok(())
@@ -4671,7 +4707,7 @@ fn export_code_to_project(mut project: Project, project_path: String, code: Stri
         .join("demo")
         .join("ui.c");
     let final_code = prepare_ui_c_with_user_code(&code, &ui_c, Some(&demo_ui_c));
-    std::fs::write(&ui_c, &final_code).map_err(|e| format!("写入 ui.c 失败: {}", e))?;
+    write_if_changed(&ui_c, final_code.as_bytes())?;
 
     // 生成 sgl_config.h 到 code 目录
     let pixel_depth = match project.color_depth.as_str() {
@@ -4775,7 +4811,7 @@ fn export_code_to_project(mut project: Project, project_path: String, code: Stri
                 "file(GLOB SGL_WIDGETS_SOURCES ${SGL_ROOT_DIR}/sgl/source/widgets/*/*.c)",
                 "file(GLOB_RECURSE SGL_WIDGETS_SOURCES ${SGL_ROOT_DIR}/sgl/source/widgets/*/*.c)",
             );
-            let _ = std::fs::write(&cmake_path, &updated);
+            let _ = write_if_changed(&cmake_path, updated.as_bytes());
         }
 
         // 确保 CMakelists.txt include demo/fonts/fonts.cmake
@@ -4811,7 +4847,7 @@ fn export_code_to_project(mut project: Project, project_path: String, code: Stri
 }
 
 /// 检查编译工具链
-#[tauri::command]
+#[tauri::command(async)]
 fn check_toolchain(project_path: String) -> Result<serde_json::Value, String> {
     let mut result = serde_json::Map::new();
 
@@ -4873,7 +4909,7 @@ fn check_toolchain(project_path: String) -> Result<serde_json::Value, String> {
 }
 
 /// 检查 sgl 子模块是否为最新版本（不更新，仅检查）
-#[tauri::command]
+#[tauri::command(async)]
 fn check_sgl_submodule_status(
     project_path: String,
     window: tauri::Window,
@@ -5140,7 +5176,7 @@ fn update_sgl_submodules_to_latest(
 /// 独立的 SGL 子模块更新命令（前端在 build_project 之前调用）
 /// 返回 JSON：{ success: bool, msg: string }
 /// 失败时不中断流程，让前端可以弹窗询问用户是否以旧代码继续编译
-#[tauri::command]
+#[tauri::command(async)]
 fn update_sgl_submodules(
     project_path: String,
     window: tauri::Window,
@@ -5167,7 +5203,7 @@ fn update_sgl_submodules(
 }
 
 /// 克隆 sgl-port-windows-vscode 到项目目录
-#[tauri::command]
+#[tauri::command(async)]
 fn clone_sgl_port(project_path: String, window: tauri::Window) -> Result<String, String> {
     let proj_dir = std::path::Path::new(&project_path)
         .parent()
@@ -5271,20 +5307,17 @@ fn generate_sgl_config_h(config: &SglConfig, path: &std::path::Path) -> Result<(
 #define  CONFIG_SGL_DIRTY_AREA_TRACE_COLOR                 {}
 #define  CONFIG_SGL_MONITOR_TRACE                          {}
 #define  CONFIG_SGL_PIXMAP_BILINEAR_INTERP                 {}
-#define  CONFIG_SGL_ANIMATION                              {}
-#define  CONFIG_SGL_DEBUG                                  {}
+#define  CONFIG_SGL_MOUSE_CURSOR                           {}
 #define  CONFIG_SGL_LOG_COLOR                              {}
 #define  CONFIG_SGL_LOG_LEVEL                              {}
 #define  CONFIG_SGL_OBJ_USE_NAME                           {}
 #define  CONFIG_SGL_FONT_COMPRESSED                        {}
 #define  CONFIG_SGL_FONT_SMALL_TABLE                       {}
 #define  CONFIG_SGL_FLASH_FONT                             {}
-#define  CONFIG_SGL_FLASH_FONT_GLYPH_BUF_SIZE              {}
+#define  CONFIG_SGL_FLASH_FONT_CACHE_SIZE                  {}
 #define  CONFIG_SGL_BOOT_LOGO                              {}
-#define  CONFIG_SGL_THEME_DARK                             {}
 #define  CONFIG_SGL_HEAP_ALGO                              {}
 #define  CONFIG_SGL_HEAP_MEMORY_SIZE                       {}
-#define  CONFIG_SGL_LABEL_ROTATION                         {}
 #define  CONFIG_SGL_FONT_SONG23                            {}
 #define  CONFIG_SGL_FONT_CONSOLAS14                        {}
 #define  CONFIG_SGL_FONT_CONSOLAS23                        {}
@@ -5310,8 +5343,7 @@ fn generate_sgl_config_h(config: &SglConfig, path: &std::path::Path) -> Result<(
         hex_to_sgl_rgb(&config.dirty_area_trace_color),
         config.monitor_trace,
         config.pixmap_bilinear_interp,
-        config.animation,
-        config.debug,
+        config.mouse_cursor,
         config.log_color,
         config.log_level,
         config.obj_use_name,
@@ -5321,13 +5353,11 @@ fn generate_sgl_config_h(config: &SglConfig, path: &std::path::Path) -> Result<(
         if config.flash_font_glyph_buf_size > 0 {
             config.flash_font_glyph_buf_size
         } else {
-            512
+            1024
         },
         config.boot_logo,
-        config.theme_dark,
         safe_heap_algo,
         config.heap_memory_size,
-        config.label_rotation,
         config.font_song23,
         config.font_consolas14,
         config.font_consolas23,
@@ -5335,7 +5365,7 @@ fn generate_sgl_config_h(config: &SglConfig, path: &std::path::Path) -> Result<(
         config.font_consolas32,
         config.font_consolas24_compress
     );
-    std::fs::write(path, content).map_err(|e| format!("写入 sgl_config.h 失败: {}", e))
+    write_if_changed(path, content.as_bytes()).map(|_| ())
 }
 
 /// 从旧 ui.c 提取 USER CODE 区域：name -> 内容
@@ -5636,7 +5666,7 @@ fn prepare_ui_c_with_user_code(new_code: &str, code_ui_c: &std::path::Path, demo
 }
 
 /// 复制导出的代码到 sgl-port 项目并编译
-#[tauri::command]
+#[tauri::command(async)]
 fn build_project(
     mut project: Project,
     project_path: String,
@@ -5749,7 +5779,7 @@ fn build_project(
             "file(GLOB SGL_WIDGETS_SOURCES ${SGL_ROOT_DIR}/sgl/source/widgets/*/*.c)",
             "file(GLOB_RECURSE SGL_WIDGETS_SOURCES ${SGL_ROOT_DIR}/sgl/source/widgets/*/*.c)",
         );
-        let _ = std::fs::write(&cmake_path, &updated);
+        let _ = write_if_changed(&cmake_path, updated.as_bytes());
     }
     // 确保 CMakelists.txt include demo/fonts/fonts.cmake
     let cmake_modified = ensure_cmake_fonts_glob(&cmake_path).unwrap_or(false);
@@ -5916,7 +5946,7 @@ fn build_project(
             }),
         );
     }
-    std::fs::write(&ui_c, &final_code).map_err(|e| format!("写入 ui.c 失败: {}", e))?;
+    write_if_changed(&ui_c, final_code.as_bytes())?;
 
     // 写入字模 C 文件到 code/fonts/ 目录
     let fonts_dir = code_dir.join("fonts");
@@ -5953,13 +5983,11 @@ fn build_project(
     // 复制 UI 代码到 sgl-port 的 demo/ui.c
     let demo_dir = sgl_port_dir.join("demo");
     let ui_c_dest = demo_dir.join("ui.c");
-    std::fs::copy(&ui_c, &ui_c_dest).map_err(|e| format!("复制代码到 sgl-port 失败: {}", e))?;
+    write_if_changed(&ui_c_dest, final_code.as_bytes())
+        .map_err(|e| format!("复制代码到 sgl-port 失败: {}", e))?;
 
     // 复制图片取模文件到 demo/pixmaps/
     let demo_pixmaps_dir = demo_dir.join("pixmaps");
-    if demo_pixmaps_dir.exists() {
-        let _ = std::fs::remove_dir_all(&demo_pixmaps_dir);
-    }
     if pixmaps_dir.exists() {
         copy_dir_contents(&pixmaps_dir, &demo_pixmaps_dir)
             .map_err(|e| format!("复制图片取模文件到 demo 失败: {}", e))?;
@@ -5967,9 +5995,6 @@ fn build_project(
 
     // 复制 icon 图标取模文件到 demo/icons/
     let demo_icons_dir = demo_dir.join("icons");
-    if demo_icons_dir.exists() {
-        let _ = std::fs::remove_dir_all(&demo_icons_dir);
-    }
     if icons_dir.exists() {
         copy_dir_contents(&icons_dir, &demo_icons_dir)
             .map_err(|e| format!("复制 icon 图标取模文件到 demo 失败: {}", e))?;
@@ -5978,9 +6003,6 @@ fn build_project(
     // 复制字模文件到 demo/fonts/
     let fonts_dir = code_dir.join("fonts");
     let demo_fonts_dir = demo_dir.join("fonts");
-    if demo_fonts_dir.exists() {
-        let _ = std::fs::remove_dir_all(&demo_fonts_dir);
-    }
     if fonts_dir.exists() {
         copy_dir_contents(&fonts_dir, &demo_fonts_dir)
             .map_err(|e| format!("复制字模文件到 demo 失败: {}", e))?;
@@ -6047,7 +6069,7 @@ fn build_project(
     main_content.push_str("    return 0;\n");
     main_content.push_str("}\n");
     let main_c_path = demo_dir.join("main.c");
-    std::fs::write(&main_c_path, &main_content).map_err(|e| format!("写入 main.c 失败: {}", e))?;
+    write_if_changed(&main_c_path, main_content.as_bytes())?;
 
     // 根据用户项目设置生成 sgl_config.h
     let pixel_depth = match project.color_depth.as_str() {
@@ -6101,7 +6123,7 @@ fn build_project(
                 );
             }
         }
-        let _ = std::fs::write(&sdl2_port_path, &updated);
+        let _ = write_if_changed(&sdl2_port_path, updated.as_bytes());
     }
 
     // 复制字模文件到 demo/fonts/
@@ -6113,7 +6135,7 @@ fn build_project(
             for entry in entries.flatten() {
                 if entry.path().extension().map(|e| e == "c").unwrap_or(false) {
                     let name = entry.file_name();
-                    let _ = std::fs::copy(entry.path(), demo_fonts_dir.join(&name));
+                    let _ = copy_file_if_changed(&entry.path(), &demo_fonts_dir.join(&name));
                 }
             }
         }
@@ -6159,17 +6181,22 @@ fn build_project(
         }
     }
 
-    // 重新 cmake 配置，确保字模源文件 GLOB 最新，并实时输出到控制台
-    let cmake_status = run_command_stream(
-        "cmake",
-        &["..", "-G", "MinGW Makefiles"],
-        &build_dir,
-        &window,
-    )
-    .map_err(|e| format!("执行 cmake 失败: {}（请确认已安装 CMake）", e))?;
+    // 仅在缓存缺失（首次编译/字模或 CMakeLists 变化后已清理缓存）时重新 cmake 配置；
+    // CMake 生成的 Makefile 自带 check_build_system，CMakeLists 变化会自动触发 reconfigure
+    let need_configure = !build_dir.join("CMakeCache.txt").exists()
+        || !build_dir.join("Makefile").exists();
+    if need_configure {
+        let cmake_status = run_command_stream(
+            "cmake",
+            &["..", "-G", "MinGW Makefiles"],
+            &build_dir,
+            &window,
+        )
+        .map_err(|e| format!("执行 cmake 失败: {}（请确认已安装 CMake）", e))?;
 
-    if !cmake_status.success() {
-        return Err("cmake 配置失败".to_string());
+        if !cmake_status.success() {
+            return Err("cmake 配置失败".to_string());
+        }
     }
 
     // 链接前结束旧模拟器，否则 Windows 下 exe 被占用会导致 Permission denied
@@ -6178,7 +6205,7 @@ fn build_project(
     // 编译，并实时输出到控制台
     let make_status = run_command_stream(
         "cmake",
-        &["--build", "."],
+        &["--build", ".", "--parallel"],
         &build_dir,
         &window,
     )
@@ -6399,7 +6426,11 @@ fn read_sgl_config_from_file(project_path: String) -> Result<SglConfig, String> 
         obj_use_name: get_i32(&content, "CONFIG_SGL_OBJ_USE_NAME", 0),
         font_compressed: get_i32(&content, "CONFIG_SGL_FONT_COMPRESSED", 0),
         flash_font: get_i32(&content, "CONFIG_SGL_FLASH_FONT", 0),
-        flash_font_glyph_buf_size: get_i32(&content, "CONFIG_SGL_FLASH_FONT_GLYPH_BUF_SIZE", 512),
+        flash_font_glyph_buf_size: get_i32(
+            &content,
+            "CONFIG_SGL_FLASH_FONT_CACHE_SIZE",
+            get_i32(&content, "CONFIG_SGL_FLASH_FONT_GLYPH_BUF_SIZE", 1024),
+        ),
         flash_font_base_addr: default_flash_font_base_addr(),
         boot_logo: get_i32(&content, "CONFIG_SGL_BOOT_LOGO", 0),
         theme_dark: get_i32(&content, "CONFIG_SGL_THEME_DARK", 0),
@@ -6418,6 +6449,7 @@ fn read_sgl_config_from_file(project_path: String) -> Result<SglConfig, String> 
         dirty_area_trace_color: get_color_hex(&content, "CONFIG_SGL_DIRTY_AREA_TRACE_COLOR", "#000000"),
         monitor_trace: get_i32(&content, "CONFIG_SGL_MONITOR_TRACE", 0),
         pixmap_bilinear_interp: get_i32(&content, "CONFIG_SGL_PIXMAP_BILINEAR_INTERP", 0),
+        mouse_cursor: get_i32(&content, "CONFIG_SGL_MOUSE_CURSOR", 0),
         font_small_table: get_i32(&content, "CONFIG_SGL_FONT_SMALL_TABLE", 0),
     };
 
@@ -6457,7 +6489,7 @@ fn write_sgl_config_to_custom_path(config: SglConfig, target_path: String) -> Re
 }
 
 /// 运行 sgl_simulator
-#[tauri::command]
+#[tauri::command(async)]
 fn run_simulator(project_path: String) -> Result<String, String> {
     let proj_dir = std::path::Path::new(&project_path)
         .parent()
@@ -6899,7 +6931,7 @@ int demo_only = 1;
 /// symbols: 需要生成字模的字符
 /// compress: 是否启用 RLE 压缩
 /// font_name: 字体名称（用于生成变量名）
-#[tauri::command]
+#[tauri::command(async)]
 fn generate_font_c(
     font_path: String,
     size: i32,

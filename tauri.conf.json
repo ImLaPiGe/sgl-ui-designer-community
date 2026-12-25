@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "SGL UI Designer",
-  "version": "0.1.8",
-  "identifier": "com.sgl.uidesigner",
+  "productName": "SGL UI Designer Community",
+  "version": "0.2.0",
+  "identifier": "io.github.imlapige.sgl-ui-designer-community",
   "build": {
     "frontendDist": "./dist",
     "devUrl": "http://localhost:1420",
@@ -13,14 +13,15 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "SGL UI Designer",
+        "title": "SGL UI Designer 社区版",
         "width": 1400,
         "height": 900,
         "minWidth": 1024,
         "minHeight": 720,
         "resizable": true,
         "decorations": false,
-        "url": "index.html"
+        "url": "index.html",
+        "additionalBrowserArgs": "--no-sandbox --disable-gpu --disable-gpu-compositing --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection"
       }
     ],
     "security": {
@@ -35,8 +36,8 @@
     "active": true,
     "targets": ["msi"],
     "category": "DeveloperTools",
-    "shortDescription": "SGL UI Designer - Visual embedded GUI design tool",
-    "longDescription": "A visual drag-and-drop UI design tool for the SGL lightweight embedded graphics library.",
+    "shortDescription": "SGL UI Designer Community - Unofficial community fork, visual embedded GUI design tool",
+    "longDescription": "Unofficial community fork of SGL UI Designer: a visual drag-and-drop UI design tool for the SGL lightweight embedded graphics library. Not affiliated with the upstream author or the SGL organization.",
     "icon": [
       "icons/icon.ico",
       "icons/128x128.png",

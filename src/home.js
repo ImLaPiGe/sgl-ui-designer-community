@@ -2,7 +2,8 @@ import { AppState, navigate, showToast, initNav, setupUpdateChecker, setupWindow
 import { createWidgetDefaults } from './sgl_api.js';
 import { open } from '@tauri-apps/plugin-shell';
 
-const REPO_URL = 'https://github.com/jialiangbo/sgl-ui-designer';
+const REPO_URL = 'https://github.com/ImLaPiGe/sgl-ui-designer-community';
+const UPSTREAM_URL = 'https://github.com/Jialiangbo/sgl-ui-designer';
 const SGL_REPO_URL = 'https://github.com/sgl-org/sgl';
 
 initNav('index');
@@ -10,6 +11,8 @@ setupWindowControls();
 setupUpdateChecker();
 
 document.getElementById('btn-repo').addEventListener('click', () => open(REPO_URL));
+const upstreamLink = document.getElementById('link-upstream');
+if (upstreamLink) upstreamLink.addEventListener('click', (e) => { e.preventDefault(); open(UPSTREAM_URL); });
 document.getElementById('btn-sgl-repo').addEventListener('click', () => open(SGL_REPO_URL));
 document.getElementById('btn-new-project').addEventListener('click', () => {
   AppState.reset();

@@ -103,7 +103,7 @@ fn handle_request(mut request: Request, app: &AppHandle, state: &McpState) -> Re
         "initialize" => Ok(json!({
             "protocolVersion": "2025-03-26",
             "capabilities": { "tools": { "listChanged": false } },
-            "serverInfo": { "name": "sgl-ui-designer", "version": "0.1.8" }
+            "serverInfo": { "name": "sgl-ui-designer-community", "version": "0.2.0" }
         })),
         "ping" => Ok(json!({})),
         "tools/list" => Ok(json!({ "tools": tool_defs() })),

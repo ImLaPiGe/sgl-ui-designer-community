@@ -1007,6 +1007,33 @@ body {
   margin-bottom: 24px;
 }
 
+.community-badge {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 10px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-light));
+  -webkit-text-fill-color: #fff;
+}
+
+.home-disclaimer {
+  margin-top: 32px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.home-link {
+  color: var(--accent-light);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .hero-buttons {
   display: flex;
   gap: 12px;
@@ -1569,4 +1596,10 @@ body {
 .page-tab-mini .page-tab-close:hover {
   opacity: 1;
   background: rgba(255,255,255,0.2);
+}
+
+/* 编译中按钮状态 */
+.btn-run.is-building {
+  opacity: 0.7;
+  cursor: wait;
 }
