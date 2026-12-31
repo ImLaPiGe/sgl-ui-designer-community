@@ -199,6 +199,8 @@ struct Widget {
     frames: Option<String>,
     #[serde(default)]
     cards: Option<String>,
+    #[serde(default, rename = "rootText")]
+    root_text: Option<String>,
     // img_ext 控件属性
     #[serde(default)]
     rotation: Option<i32>,
@@ -975,7 +977,46 @@ fn collect_fonts(project: &Project) -> Vec<(String, String, i32, i32, i32, i32, 
 
     for page in &project.pages {
         for w in &page.widgets {
-            if let Some((fam, sz, bpp, compress, spacing, smart_mono)) = font_variant_for_widget(project, w) {
+            // battery / charge 显示百分比但未选字体时，前端会回退到项目第一个字体资源，
+            // 这里同步解析该回退字体，否则自定义字模缺少数字/百分号或根本不生成字模文件
+            let font_variant = font_variant_for_widget(project, w).or_else(|| {
+                let fam_empty = w.font_family.as_deref().map(|s| s.trim().is_empty()).unwrap_or(true);
+                if fam_empty && w.show_percentage == Some(true)
+                    && (w.widget_type == "battery" || w.widget_type == "charge")
+                {
+                    if let Some(first) = project
+                        .resources
+                        .fonts
+                        .iter()
+                        .find(|f| !f.path.trim().is_empty() || !f.name.trim().is_empty())
+                    {
+                        let fam = if !first.path.trim().is_empty() {
+                            first.path.clone()
+                        } else {
+                            first.name.clone()
+                        };
+                        let compress = if project.sgl_config.flash_font != 0 {
+                            0
+                        } else if project.sgl_config.font_compressed != 0 {
+                            1
+                        } else {
+                            0
+                        };
+                        let spacing = w.font_spacing.unwrap_or(0).max(0);
+                        let smart_mono = w.font_smart_mono.unwrap_or(false);
+                        return Some((
+                            fam,
+                            w.font_size.unwrap_or(14),
+                            w.font_bpp.unwrap_or(4),
+                            compress,
+                            spacing,
+                            smart_mono,
+                        ));
+                    }
+                }
+                None
+            });
+            if let Some((fam, sz, bpp, compress, spacing, smart_mono)) = font_variant {
                 let font_path = resolve_font_path(&fam).unwrap_or_else(|| fam.clone());
                 let path_normalized = font_path.replace('\\', "/");
                 let file_name = path_normalized.rsplit('/').next().unwrap_or(&path_normalized).to_string();
@@ -1102,6 +1143,23 @@ fn collect_fonts(project: &Project) -> Vec<(String, String, i32, i32, i32, i32, 
                 if w.widget_type == "charge" && w.show_percentage == Some(true) {
                     for ch in "0123456789%".chars() {
                         entry.1.insert(ch);
+                    }
+                }
+                // viewlist / explorer / filebrowser / filedialog 的文本来自文件系统与固定按钮，
+                // 设计时无法预知，至少收集全部可打印 ASCII；rootText 也由控件字体绘制
+                if matches!(
+                    w.widget_type.as_str(),
+                    "viewlist" | "explorer" | "filebrowser" | "filedialog"
+                ) {
+                    for ch in ASCII_SYMBOLS.chars() {
+                        entry.1.insert(ch);
+                    }
+                    if let Some(ref rt) = w.root_text {
+                        for ch in rt.chars() {
+                            if !ch.is_control() || ch == ' ' {
+                                entry.1.insert(ch);
+                            }
+                        }
                     }
                 }
                 if let Some(ref xl) = w.x_labels {

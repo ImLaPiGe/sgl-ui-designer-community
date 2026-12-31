@@ -40,7 +40,7 @@ function collectWidgetFontChars(w, fontTextMap) {
   if (fam && !isBuiltinFontFamily(fam)) {
     const chars = new Set();
     const texts = [w.text, w.titleText, w.options, w.leftSlots, w.rightSlots, w.xLabels,
-      w.msgText, w.leftBtnText, w.rightBtnText, w.sliceLabels];
+      w.msgText, w.leftBtnText, w.rightBtnText, w.sliceLabels, w.rootText];
     for (const t of texts) {
       if (t) for (const ch of String(t)) { if (ch.charCodeAt(0) >= 0x20) chars.add(ch); }
     }
@@ -53,8 +53,11 @@ function collectWidgetFontChars(w, fontTextMap) {
     if (w.type === 'chart' || w.type === 'gauge') {
       for (const ch of '0123456789.-') chars.add(ch);
     }
-    if (w.type === 'battery' && w.showPercentage) {
+    if ((w.type === 'battery' || w.type === 'charge') && w.showPercentage) {
       for (const ch of '0123456789%') chars.add(ch);
+    }
+    if (['viewlist', 'explorer', 'filebrowser', 'filedialog'].includes(w.type)) {
+      for (const ch of ' !\"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~') chars.add(ch);
     }
     if (w.type === 'numberkbd') {
       for (const ch of ' !\"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~') chars.add(ch);

@@ -5556,7 +5556,7 @@ function _designerOverlays(surf, w) {
     if (fbw) drawFillRectBorder(surf, 0, 0, W - 1, H - 1, fr, hexToColor(w.borderColor || '#000000'), fbw, alpha);
     const titleH = Math.max(fontSize + 6, 22);
     drawFillRect(surf, fbw, fbw, W - 1 - fbw, fbw + titleH - 1, 0, hexToColor(w.pathColor || '#F5DEB3'), alpha);
-    ov(w.rootText || '/', '#000000', fbw + 4, fbw, Math.max(0, W - 8), titleH, 'LEFT_MID');
+    ov(w.rootText || '/', w.textColor || '#000000', fbw + 4, fbw, Math.max(0, W - 8), titleH, 'LEFT_MID');
     const rowH = fontSize + 10, cr = w.cardRadius != null ? w.cardRadius : 4;
     const names = ['..', 'Documents', 'Pictures', 'Music', 'video.avi'];
     for (let i = 0; i < names.length; i++) {
@@ -5570,7 +5570,7 @@ function _designerOverlays(surf, w) {
     drawFillRect(surf, 0, 0, W - 1, H - 1, 0, hexToColor(w.bgColor || '#FFFFFF'), alpha);
     const titleH = Math.max(fontSize + 6, 22);
     drawFillRect(surf, 0, 0, W - 1, titleH - 1, 0, hexToColor(w.pathColor || '#F5DEB3'), alpha);
-    ov(w.rootText || '/', '#000000', 4, 0, Math.max(0, W - 8), titleH, 'LEFT_MID');
+    ov(w.rootText || '/', w.textColor || '#000000', 4, 0, Math.max(0, W - 8), titleH, 'LEFT_MID');
     const btnH = Math.max(fontSize + 10, 24);
     const listH = H - titleH - btnH;
     const rowH = fontSize + 10, cr = w.cardRadius != null ? w.cardRadius : 4;

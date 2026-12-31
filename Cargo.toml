@@ -1,6 +1,6 @@
 [package]
 name = "sgl-ui-designer"
-version = "0.3.0"
+version = "0.3.1"
 description = "SGL UI Designer Community - Unofficial community fork, visual embedded GUI design tool for SGL"
 authors = ["ImLaPiGe and contributors", "Original author: Jialiangbo"]
 edition = "2021"

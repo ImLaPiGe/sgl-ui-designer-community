@@ -977,7 +977,7 @@ export const PROP_META = {
   flipTextColor: { label: '翻页文字颜色', type: 'color' },
   flipContrast: { label: '翻页对比', type: 'number', min: 0, max: 255 },
   flipTime: { label: '翻页时长', type: 'number', min: 0, max: 5000 },
-  items: { label: '菜单项', type: 'text', placeholder: '每行一项，行尾 > 表示子菜单' },
+  items: { label: '菜单项', type: 'textarea', rows: 3, placeholder: '每行一项，行尾 > 表示子菜单' },
   selectedIndex: { label: '选中项', type: 'number', min: 0, max: 64 },
   cardBorderColor: { label: '卡片边框色', type: 'color' },
   cardRadius: { label: '卡片圆角', type: 'number', min: 0, max: 40 },
@@ -1013,7 +1013,7 @@ export const PROP_META = {
   pageBgColors: { label: '页背景色', type: 'text', placeholder: '用 ; 分隔，对应每个标签页' },
   pageAlphas: { label: '页透明度', type: 'text', placeholder: '用 ; 分隔，如: 255;200' },
   pagePixmaps: { label: '页背景图', type: 'text', placeholder: '用 ; 分隔图片路径，对应每个标签页' },
-  apps: { label: '应用列表', type: 'text', placeholder: '每行: 名称 或 名称,图标路径' },
+  apps: { label: '应用列表', type: 'textarea', rows: 3, placeholder: '每行: 名称 或 名称,图标路径' },
   scaleX: { label: 'X缩放系数', type: 'number', min: -128, max: 127 },
   scaleY: { label: 'Y缩放系数', type: 'number', min: -128, max: 127 },
   seriesMode: { label: '系列模式', type: 'text', placeholder: '用 ; 分隔: 0=折线 1=散点 2=折线+点' },
@@ -1039,7 +1039,7 @@ export const PROP_META = {
   autoStart: { label: '自动旋转', type: 'bool' },
   bubbleColor: { label: '气泡颜色', type: 'color' },
   animated: { label: '启用动画', type: 'bool' },
-  frames: { label: '帧图片列表', type: 'text', placeholder: '每行一个图片路径，按顺序播放' },
+  frames: { label: '帧图片列表', type: 'textarea', rows: 3, placeholder: '每行一个图片路径（或用分号分隔），按顺序播放' },
   repeatCount: { label: '重复次数', type: 'number', min: 0, max: 65535 },
   frameInterval: { label: '帧间隔(ms)', type: 'number', min: 0, max: 60000 },
   finishDelay: { label: '末帧停留(ms)', type: 'number', min: 0, max: 60000 },
@@ -1047,7 +1047,7 @@ export const PROP_META = {
   startCb: { label: '开始回调函数', type: 'text', placeholder: 'C 函数名（需自行实现）' },
   readyCb: { label: '帧显示回调函数', type: 'text', placeholder: 'C 函数名（需自行实现）' },
   completeCb: { label: '完成回调函数', type: 'text', placeholder: 'C 函数名（需自行实现）' },
-  cards: { label: '卡片列表', type: 'text', placeholder: '每行一张: 图片路径 或 图片路径|文本' },
+  cards: { label: '卡片列表', type: 'textarea', rows: 3, placeholder: '每行一张: 图片路径 或 图片路径|文本' },
   index: { label: '当前卡片索引', type: 'number', min: 0, max: 99 },
   animTime: { label: '切换动画时长(ms)', type: 'number', min: 0, max: 5000 },
   cardEventCb: { label: '卡片激活回调', type: 'text', placeholder: 'C 函数名（需自行实现）' },
@@ -2225,6 +2225,9 @@ export function validateProjectFonts(project) {
       const raw = w.fontFamily;
       // SGL 内置 ASCII 字模，视为已设置
       if (isBuiltinFontFamily(raw)) return;
+
+      // battery / charge 显示百分比且项目已有字体资源时，代码生成会回退到项目第一个字体
+      if ((w.type === 'battery' || w.type === 'charge') && w.showPercentage && fonts.some(f => f.path)) return;
 
       if (!raw) {
         issues.push({
@@ -3855,8 +3858,28 @@ function getSglSetters(w, project) {
       setters.push(`sgl_charge_show_percentage(${obj(w)}, ${w.showPercentage ? 'true' : 'false'});`);
       setters.push(`sgl_charge_set_vertical(${obj(w)}, ${w.vertical ? 'true' : 'false'});`);
       setters.push(`sgl_charge_set_animated(${obj(w)}, ${w.animated ? 'true' : 'false'});`);
-      if (shouldGenerateFont(w, defaults)) {
-        setters.push(`sgl_charge_set_font(${obj(w)}, &${getWidgetFontId(w, project)});`);
+      // 百分比文字必须 set_font：与 battery 相同，支持内置字体 / 项目字体 / 未选字体时回退项目第一个字体
+      if (w.showPercentage) {
+        const builtinSym = getBuiltinFontSymbol(w.fontFamily);
+        if (builtinSym) {
+          setters.push(`sgl_charge_set_font(${obj(w)}, &${builtinSym});`);
+        } else {
+          let fam = resolveEffectiveFontFamily(w.fontFamily);
+          if (!fam) {
+            const fonts = _codegenContextFonts || [];
+            if (fonts.length > 0) fam = fonts[0].path || fonts[0].name || '';
+          }
+          if (fam) {
+            const compress = effectiveFontCompress(project);
+            const spacing = Math.max(0, w.fontSpacing || 0);
+            const smartMono = !!w.fontSmartMono;
+            const fontId = getFontId(fam, w.fontSize || 14, w.fontBpp || 4, compress, spacing, smartMono);
+            setters.push(`sgl_charge_set_font(${obj(w)}, &${fontId});`);
+          }
+        }
+      } else if (shouldGenerateFont(w, defaults)) {
+        const fontId = getWidgetFontId(w, project);
+        if (fontId) setters.push(`sgl_charge_set_font(${obj(w)}, &${fontId});`);
       }
       break;
     }
@@ -3884,7 +3907,13 @@ function getSglSetters(w, project) {
         const cb = w[k] && String(w[k]).trim();
         if (cb && isValidCIdentifier(cb)) setters.push(`${fn}(${obj(w)}, ${cb});`);
       });
-      if (w.autoPlay) setters.push(`sgl_gif_start(${obj(w)});`);
+      if (w.autoPlay) {
+        if (gifFrames.length > 0) {
+          setters.push(`sgl_gif_start(${obj(w)});`);
+        } else {
+          codegenLog(`[WARN] GIF '${w.name || w.id}' 未设置帧图片，已跳过 sgl_gif_start`, 'warn');
+        }
+      }
       break;
     }
 

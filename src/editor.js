@@ -38,7 +38,7 @@ let _renderCanvasTimer = null;
 /** 文本相关属性变更后需重新取模 */
 const TEXT_FONT_PROPS = new Set([
   'text', 'titleText', 'options', 'msgText', 'leftBtnText', 'rightBtnText',
-  'leftSlots', 'rightSlots', 'xLabels', 'sliceLabels', 'textarea',
+  'leftSlots', 'rightSlots', 'xLabels', 'sliceLabels', 'textarea', 'rootText',
 ]);
 function scheduleRenderCanvas() {
   if (_renderCanvasTimer) clearTimeout(_renderCanvasTimer);
@@ -136,7 +136,9 @@ function widgetNeedsFont(widget) {
   // statusbar 没有槽位文本时不需要字体
   if (widget.type === 'statusbar' && !widget.leftSlots && !widget.rightSlots) return false;
   // 有 text/options/titleText 等文本属性的控件
-  const textFields = ['text', 'options', 'titleText', 'msgText', 'leftBtnText', 'rightBtnText', 'leftSlots', 'rightSlots', 'textarea'];
+  const textFields = ['text', 'options', 'titleText', 'msgText', 'leftBtnText', 'rightBtnText', 'leftSlots', 'rightSlots', 'textarea', 'rootText'];
+  if (widget.type === 'charge' && widget.showPercentage) return true;
+  if (['viewlist', 'explorer', 'filebrowser', 'filedialog'].includes(widget.type)) return true;
   return textFields.some(f => widget[f] && String(widget[f]).trim().length > 0);
 }
 
@@ -152,15 +154,18 @@ function collectWidgetFontChars(w, fontTextMap) {
     if (!fontTextMap.has(key)) fontTextMap.set(key, new Set());
     const chars = fontTextMap.get(key);
     const texts = [w.text, w.titleText, w.options, w.leftSlots, w.rightSlots, w.xLabels,
-      w.msgText, w.leftBtnText, w.rightBtnText, w.sliceLabels];
+      w.msgText, w.leftBtnText, w.rightBtnText, w.sliceLabels, w.rootText];
     for (const t of texts) {
       if (t) for (const ch of String(t)) { if (ch.charCodeAt(0) >= 0x20) chars.add(ch); }
     }
     if (w.type === 'chart' || w.type === 'gauge' || w.type === 'scope') {
       for (const ch of '0123456789.-') chars.add(ch);
     }
-    if (w.type === 'battery' && w.showPercentage) {
+    if ((w.type === 'battery' || w.type === 'charge') && w.showPercentage) {
       for (const ch of '0123456789%') chars.add(ch);
+    }
+    if (['viewlist', 'explorer', 'filebrowser', 'filedialog'].includes(w.type)) {
+      for (const ch of ' !\"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~') chars.add(ch);
     }
     if (w.type === 'numberkbd') {
       for (const ch of ' !\"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~') chars.add(ch);
@@ -179,12 +184,18 @@ function collectWidgetFontChars(w, fontTextMap) {
 function collectWidgetText(w) {
   const chars = new Set();
   const texts = [w.text, w.titleText, w.options, w.leftSlots, w.rightSlots, w.xLabels,
-    w.msgText, w.leftBtnText, w.rightBtnText, w.sliceLabels];
+    w.msgText, w.leftBtnText, w.rightBtnText, w.sliceLabels, w.rootText];
   for (const t of texts) {
     if (t) for (const ch of String(t)) { if (ch.charCodeAt(0) >= 0x20) chars.add(ch); }
   }
   if (w.type === 'chart' || w.type === 'gauge' || w.type === 'scope') {
     for (const ch of '0123456789.-') chars.add(ch);
+  }
+  if ((w.type === 'battery' || w.type === 'charge') && w.showPercentage) {
+    for (const ch of '0123456789%') chars.add(ch);
+  }
+  if (['viewlist', 'explorer', 'filebrowser', 'filedialog'].includes(w.type)) {
+    for (const ch of ' !\"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~') chars.add(ch);
   }
   if (w.type === 'numberkbd') {
     for (const ch of ' !\"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~') chars.add(ch);
@@ -5954,6 +5965,8 @@ function renderWidgetProps() {
       html += `</div>`;
       html += `<button type="button" class="vertex-add-btn" style="background:var(--accent);color:#fff;border:none;border-radius:4px;padding:4px 10px;font-size:12px;cursor:pointer;width:100%;">+ 添加顶点</button>`;
       html += `</div>`;
+    } else if (meta.type === 'textarea') {
+      html += `<div class="form-group"><label class="form-label">${label}</label><textarea class="form-input" data-prop="${prop}" rows="${meta.rows || 3}" placeholder="${escapeAttr(meta.placeholder || '')}" style="resize:vertical;min-height:64px;font-family:monospace;">${escapeAttr(rawVal != null ? rawVal : '')}</textarea></div>`;
     } else if (meta.type === 'text' || prop === 'text') {
       html += `<div class="form-group"><label class="form-label">${label}</label><input type="text" class="form-input" data-prop="${prop}" value="${escapeAttr(rawVal || '')}" /></div>`;
     } else {
