@@ -5464,6 +5464,139 @@ function _designerOverlays(surf, w) {
     g(closeX1 + 6, top + 5, closeX2 - 6, top + btnH - 6, hexToColor('#FFFFFF'));
     g(closeX2 - 6, top + 5, closeX1 + 6, top + btnH - 6, hexToColor('#FFFFFF'));
     ov(w.titleText || 'Window', w.titleTextColor || '#1A1A1A', 8, 0, Math.max(0, minX1 - 10), titleH, 'LEFT_MID');
+  } else if (type === 'spinner') {
+    // 对齐 sgl_spinner.c：圆点沿中半径分布，头点 alpha 最高并逐点衰减
+    const cx = Math.trunc(W / 2), cy = Math.trunc(H / 2);
+    let rOut = w.radiusOut || 0, rIn = w.radiusIn || 0;
+    if (!rOut) {
+      rOut = Math.trunc(Math.min(W, H) / 2) - 1;
+      const autoDot = Math.max(Math.trunc(rOut / 6), 2);
+      rIn = rOut - 2 * autoDot;
+    }
+    const dotR = Math.max(Math.trunc((rOut - rIn) / 2), 1);
+    const midR = Math.trunc((rIn + rOut) / 2);
+    const seg = Math.max(3, Math.min(30, w.segCount || 12));
+    const step = 360 / seg;
+    const col = hexToColor(w.color || '#FFFFFF');
+    const lead = w.angle || 0;
+    for (let i = 0; i < seg; i++) {
+      const a = (((lead - i * step) % 360) + 360) % 360;
+      const rad = a * Math.PI / 180;
+      const x = cx + Math.round(midR * Math.sin(rad));
+      const y = cy - Math.round(midR * Math.cos(rad));
+      drawFillCircle(surf, x, y, dotR, col, Math.trunc(alpha * (seg - i) / seg));
+    }
+  } else if (type === 'charge') {
+    const body = hexToColor(w.bodyColor || '#1E2630');
+    const fill = hexToColor(w.fillColor || '#00C86E');
+    const lv = Math.max(0, Math.min(100, Number(w.level != null ? w.level : 60) || 0));
+    const r = Math.min(4, Math.trunc(Math.min(W, H) / 2));
+    drawFillRect(surf, 0, 0, W - 1, H - 1, r, body, alpha);
+    const pad = 3;
+    if (w.vertical) {
+      const fh = Math.trunc((H - 2 * pad) * lv / 100);
+      if (fh > 0) drawFillRect(surf, pad, H - pad - fh, W - 1 - pad, H - 1 - pad, Math.max(0, r - 1), fill, alpha);
+    } else {
+      const fw = Math.trunc((W - 2 * pad) * lv / 100);
+      if (fw > 0) drawFillRect(surf, pad, pad, pad + fw - 1, H - 1 - pad, Math.max(0, r - 1), fill, alpha);
+    }
+    if (w.showPercentage) ov(`${lv}%`, '#FFFFFF', 0, 0, W, H, 'CENTER');
+  } else if (type === 'canvas') {
+    drawFillRect(surf, 0, 0, W - 1, H - 1, 0, hexToColor('#F3F4F6'), alpha);
+    for (let x = -H; x < W; x += 12) drawLine(surf, x, H - 1, x + H, 0, 1, hexToColor('#D1D5DB'), alpha);
+    ov(w.painterCb ? String(w.painterCb) : 'Canvas', '#374151', 0, 0, W, H, 'CENTER');
+  } else if (type === 'gif') {
+    const frames = String(w.frames || '').split(/[\n;]+/).map(x => x.trim()).filter(Boolean);
+    drawFillRect(surf, 0, 0, W - 1, H - 1, 0, hexToColor('#1F2937'), alpha);
+    const stripH = Math.min(10, Math.max(4, Math.trunc(H / 8)));
+    for (let x = 2; x < W - 4; x += 8) {
+      drawFillRect(surf, x, 2, x + 3, 2 + stripH - 1, 0, hexToColor('#9CA3AF'), alpha);
+      drawFillRect(surf, x, H - 2 - stripH, x + 3, H - 3, 0, hexToColor('#9CA3AF'), alpha);
+    }
+    const cx = Math.trunc(W / 2), cy = Math.trunc(H / 2), tri = Math.max(4, Math.trunc(Math.min(W, H) / 6));
+    drawLine(surf, cx - tri, cy - tri, cx + tri, cy, 2, hexToColor('#E5E7EB'), alpha);
+    drawLine(surf, cx + tri, cy, cx - tri, cy + tri, 2, hexToColor('#E5E7EB'), alpha);
+    drawLine(surf, cx - tri, cy + tri, cx - tri, cy - tri, 2, hexToColor('#E5E7EB'), alpha);
+    ov(frames.length ? `GIF ${frames.length}帧` : 'GIF(未设帧)', '#E5E7EB', 0, H - 16, W, 14, 'CENTER');
+  } else if (type === 'coverflow') {
+    const cards = String(w.cards || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
+    drawFillRect(surf, 0, 0, W - 1, H - 1, 0, hexToColor('#111827'), alpha);
+    const n = cards.length;
+    const idx = n ? Math.max(0, Math.min(n - 1, Number(w.index) || 0)) : 0;
+    const cw = Math.trunc(W * 0.42), ch = Math.trunc(H * 0.66);
+    for (let k = 2; k >= -2; k--) {
+      const i = idx + k;
+      if (n && (i < 0 || i >= n)) continue;
+      const sc = k === 0 ? 1 : 0.75;
+      const ww = Math.trunc(cw * sc), hh = Math.trunc(ch * sc);
+      const cx = Math.trunc(W / 2) + k * Math.trunc(cw * 0.55);
+      const x1 = cx - Math.trunc(ww / 2), y1 = Math.trunc((H - hh) / 2);
+      drawFillRect(surf, x1, y1, x1 + ww - 1, y1 + hh - 1, 4, k === 0 ? hexToColor('#3B82F6') : hexToColor('#4B5563'), alpha);
+    }
+    ov(n ? `${idx + 1}/${n}` : '卡片流(未设卡片)', '#FFFFFF', 0, H - 16, W, 14, 'CENTER');
+  } else if (type === 'viewlist') {
+    const vlRadius = Math.max(0, Number(w.radius) || 0);
+    drawFillRect(surf, 0, 0, W - 1, H - 1, vlRadius, hexToColor(w.bgColor || '#FFFFFF'), alpha);
+    const vlBw = w.borderWidth != null ? w.borderWidth : 1;
+    if (vlBw) drawFillRectBorder(surf, 0, 0, W - 1, H - 1, vlRadius, hexToColor(w.borderColor || '#000000'), vlBw, alpha);
+    const ih = Math.max(1, w.itemHeight || 40), mx = w.marginX || 0, my = w.marginY || 0;
+    const total = w.itemNum != null ? Math.max(0, Number(w.itemNum) || 0) : 20;
+    const sel = w.selected != null && w.selected !== '' ? Number(w.selected) : -1;
+    const rows = Math.min(total, Math.ceil(H / ih));
+    for (let i = 0; i < rows; i++) {
+      const y1 = vlBw + my + i * ih, y2 = Math.min(H - vlBw - 1, y1 + ih - 1);
+      if (y2 <= y1) break;
+      if (i === sel) drawFillRect(surf, vlBw + mx, y1, W - vlBw - 1 - mx, y2, 0, hexToColor(w.selectedColor || '#7F7F7F'), alpha);
+      ov(`Item ${i}`, i === sel ? '#FFFFFF' : (w.textColor || '#000000'), vlBw + mx + 6, y1, W - 2 * (vlBw + mx) - 8, Math.min(ih, fontSize + 4), 'LEFT_MID');
+    }
+  } else if (type === 'explorer' || type === 'filebrowser') {
+    const fr = Math.max(0, Math.min(10, Number(w.radius) || 0));
+    drawFillRect(surf, 0, 0, W - 1, H - 1, fr, hexToColor(w.bgColor || '#FFFFFF'), alpha);
+    const fbw = w.borderWidth != null ? w.borderWidth : 1;
+    if (fbw) drawFillRectBorder(surf, 0, 0, W - 1, H - 1, fr, hexToColor(w.borderColor || '#000000'), fbw, alpha);
+    const titleH = Math.max(fontSize + 6, 22);
+    drawFillRect(surf, fbw, fbw, W - 1 - fbw, fbw + titleH - 1, 0, hexToColor(w.pathColor || '#F5DEB3'), alpha);
+    ov(w.rootText || '/', '#000000', fbw + 4, fbw, Math.max(0, W - 8), titleH, 'LEFT_MID');
+    const rowH = fontSize + 10, cr = w.cardRadius != null ? w.cardRadius : 4;
+    const names = ['..', 'Documents', 'Pictures', 'Music', 'video.avi'];
+    for (let i = 0; i < names.length; i++) {
+      const y1 = fbw + titleH + 4 + i * rowH;
+      if (y1 + rowH - 4 > H - fbw) break;
+      drawFillRect(surf, 3, y1, W - 4, y1 + rowH - 4, cr, hexToColor(w.cardColor || '#F1F7FF'), alpha);
+      drawFillRectBorder(surf, 3, y1, W - 4, y1 + rowH - 4, cr, hexToColor(w.cardBorderColor || '#D5E6FF'), 1, alpha);
+      ov(names[i], w.textColor || '#000000', 12, y1, Math.max(0, W - 24), rowH - 4, 'LEFT_MID');
+    }
+  } else if (type === 'filedialog') {
+    drawFillRect(surf, 0, 0, W - 1, H - 1, 0, hexToColor(w.bgColor || '#FFFFFF'), alpha);
+    const titleH = Math.max(fontSize + 6, 22);
+    drawFillRect(surf, 0, 0, W - 1, titleH - 1, 0, hexToColor(w.pathColor || '#F5DEB3'), alpha);
+    ov(w.rootText || '/', '#000000', 4, 0, Math.max(0, W - 8), titleH, 'LEFT_MID');
+    const btnH = Math.max(fontSize + 10, 24);
+    const listH = H - titleH - btnH;
+    const rowH = fontSize + 10, cr = w.cardRadius != null ? w.cardRadius : 4;
+    const names = ['..', 'Documents', 'Pictures', 'Music', 'video.avi'];
+    for (let i = 0; i < names.length; i++) {
+      const y1 = titleH + 4 + i * rowH;
+      if (y1 + rowH - 4 > titleH + listH) break;
+      drawFillRect(surf, 3, y1, W - 4, y1 + rowH - 4, cr, hexToColor(w.cardColor || '#F1F7FF'), alpha);
+      drawFillRectBorder(surf, 3, y1, W - 4, y1 + rowH - 4, cr, hexToColor(w.cardBorderColor || '#D5E6FF'), 1, alpha);
+      ov(names[i], w.textColor || '#000000', 12, y1, Math.max(0, W - 24), rowH - 4, 'LEFT_MID');
+    }
+    const by = H - btnH;
+    drawFillRect(surf, 0, by, W - 1, H - 1, 0, hexToColor('#F3F4F6'), alpha);
+    const halfW = Math.trunc(W / 2);
+    drawFillRect(surf, 4, by + 3, halfW - 3, H - 4, 4, hexToColor('#E5E7EB'), alpha);
+    drawFillRect(surf, halfW + 2, by + 3, W - 5, H - 4, 4, hexToColor(w.selBorderColor || '#79B1FE'), alpha);
+    ov('Cancel', '#111827', 4, by + 3, halfW - 7, btnH - 7, 'CENTER');
+    ov(w.dialogMode === 'dir' ? 'Select' : 'Open', '#FFFFFF', halfW + 2, by + 3, W - halfW - 7, btnH - 7, 'CENTER');
+  } else if (type === 'avi') {
+    drawFillRect(surf, 0, 0, W - 1, H - 1, 0, hexToColor('#000000'), alpha);
+    const cx = Math.trunc(W / 2), cy = Math.trunc(H / 2), tri = Math.max(5, Math.trunc(Math.min(W, H) / 5));
+    drawLine(surf, cx - tri, cy - tri, cx + tri, cy, 2, hexToColor('#FFFFFF'), alpha);
+    drawLine(surf, cx + tri, cy, cx - tri, cy + tri, 2, hexToColor('#FFFFFF'), alpha);
+    drawLine(surf, cx - tri, cy + tri, cx - tri, cy - tri, 2, hexToColor('#FFFFFF'), alpha);
+    const fname = w.file ? String(w.file).split(/[\\/]/).pop() : 'AVI(未设文件)';
+    ov(fname, '#FFFFFF', 0, H - 16, W, 14, 'CENTER');
   }
   return overlays;
 }

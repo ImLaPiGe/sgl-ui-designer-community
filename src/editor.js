@@ -3573,6 +3573,15 @@ function renderWidgetVisual(el, w, renderSize) {
       break;
     }
 
+    case 'spinner': case 'charge': case 'canvas': case 'gif': case 'coverflow':
+    case 'viewlist': case 'explorer': case 'filebrowser': case 'filedialog': case 'avi': {
+      const surf = sglSurface(w.width, w.height);
+      const overlays = SGLR.drawDesignerWidget(surf, w);
+      SGLR.flushSurface(surf);
+      overlays.forEach(o => overlayText(o));
+      break;
+    }
+
     case 'box': {
       // SGL box: 严格移植自 sgl_box.c
       // 默认: bg.color=SGL_THEME_COLOR(白), border=1, radius=0, focus=1

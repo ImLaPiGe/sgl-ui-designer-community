@@ -3437,6 +3437,16 @@ function renderPreviewWidget(el, w, z, renderSize, page) {
       break;
     }
 
+    case 'spinner': case 'charge': case 'canvas': case 'gif': case 'coverflow':
+    case 'viewlist': case 'explorer': case 'filebrowser': case 'filedialog': case 'avi': {
+      const { surf, R } = createWidgetCanvas(el, w, z);
+      el.style.opacity = 1;
+      const overlays = R.drawDesignerWidget(surf, w);
+      flushWidget(surf);
+      overlays.forEach(o => overlayText(o));
+      break;
+    }
+
     case 'win': {
       // SGL win: 严格移植自 sgl_win.c sgl_win_construct_cb
       const { surf, R } = createWidgetCanvas(el, w, z);

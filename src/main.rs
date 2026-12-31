@@ -194,6 +194,11 @@ struct Widget {
     painter_cb: Option<String>,
     #[serde(default, rename = "privateData")]
     private_data: Option<String>,
+    // gif 帧图片列表 / coverflow 卡片列表（每行一个图片路径）
+    #[serde(default)]
+    frames: Option<String>,
+    #[serde(default)]
+    cards: Option<String>,
     // img_ext 控件属性
     #[serde(default)]
     rotation: Option<i32>,
@@ -1093,6 +1098,12 @@ fn collect_fonts(project: &Project) -> Vec<(String, String, i32, i32, i32, i32, 
                         entry.1.insert(ch);
                     }
                 }
+                // charge 百分比文本 "N%"
+                if w.widget_type == "charge" && w.show_percentage == Some(true) {
+                    for ch in "0123456789%".chars() {
+                        entry.1.insert(ch);
+                    }
+                }
                 if let Some(ref xl) = w.x_labels {
                     for ch in xl.chars() {
                         if !ch.is_control() || ch == ' ' {
@@ -1722,6 +1733,34 @@ fn collect_pixmaps(project: &Project) -> Vec<(String, PixmapFormat)> {
                         let fmt = PixmapFormat::from_str(w.pixmap_format.as_deref().unwrap_or("RGB565"));
                         if seen.insert((logo.clone(), fmt)) {
                             used.push((logo.clone(), fmt));
+                        }
+                    }
+                }
+            }
+            // gif 帧图片列表（每行/分号一个图片路径）
+            if w.widget_type == "gif" {
+                if let Some(ref frames) = w.frames {
+                    let fmt = PixmapFormat::from_str(w.pixmap_format.as_deref().unwrap_or("RGB565"));
+                    for line in frames.split(|c| c == '\n' || c == ';') {
+                        let path = line.trim();
+                        if !path.is_empty() && seen.insert((path.to_string(), fmt)) {
+                            used.push((path.to_string(), fmt));
+                        }
+                    }
+                }
+            }
+            // coverflow 卡片图片列表（每行 "路径" 或 "路径|文本"）
+            if w.widget_type == "coverflow" {
+                if let Some(ref cards) = w.cards {
+                    let fmt = PixmapFormat::from_str(w.pixmap_format.as_deref().unwrap_or("RGB565"));
+                    for line in cards.split('\n') {
+                        let line = line.trim();
+                        if line.is_empty() {
+                            continue;
+                        }
+                        let path = line.split('|').next().unwrap_or("").trim();
+                        if !path.is_empty() && seen.insert((path.to_string(), fmt)) {
+                            used.push((path.to_string(), fmt));
                         }
                     }
                 }

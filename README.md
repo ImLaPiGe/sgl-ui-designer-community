@@ -49,7 +49,7 @@
 
 ## 功能特性
 
-- 可视化拖拽设计：按钮、标签、滑块、进度条、仪表盘、模拟时钟、频谱、列表、标签页、菜单、键盘、二维码、图表等几十种控件
+- 可视化拖拽设计：按钮、标签、滑块、进度条、仪表盘、模拟时钟、频谱、列表、标签页、菜单、键盘、二维码、图表、旋转加载、充电电池、虚拟列表、画布、卡片流、资源管理器、文件浏览器、文件对话框、GIF 动画、AVI 播放器等 65 种控件（覆盖最新 SGL 全部可视控件）
 - 页面管理、层级树、属性面板、事件回调、USER CODE 区块保留
 - 内置交互预览（不编译即可预览页面切换与交互）
 - 一键生成 C 代码并导出到项目目录 `code/`
@@ -104,6 +104,9 @@ npm run tauri dev
 ## 已知限制
 
 - 最新 SGL 未实现的旧属性不会生成代码：`analogclock.hubColor`、`roller.visibleRows`（改由控件高度决定）、`bar.pixmap`、`tabview` 页背景（可在标签页内放矩形控件替代）。
+- 需要用户回调的控件（`canvas`、`gif`、`coverflow`、`viewlist`、`filedialog`）只生成回调原型与绑定代码，回调函数体需自行在 `USER CODE functions` 区实现；未填写回调名时不会生成绑定。
+- `viewlist`、`explorer`、`filebrowser`、`filedialog` 依赖系统字体，必须在项目资源中添加字体或选择内置字体，否则设计器会给出字体警告。
+- 外部取模图片（`gif` 帧、`coverflow` 卡片等）需由资源面板导入并取模，生成代码只引用 `pixmap_<name>_<FORMAT>` 符号。
 - 仅提供 Windows 构建说明与验证；Linux/macOS 理论可构建但未测试。
 - 仿真器依赖 `sgl-port-windows-vscode` 仓库及其子模块，首次编译需要联网。
 

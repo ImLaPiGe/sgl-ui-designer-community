@@ -610,6 +610,86 @@ export const SGL_WIDGET_TYPES = [
     category: 'special',
     defaultSize: [240, 160],
     properties: ['titleText', 'titleBgColor', 'titleTextColor', 'bodyColor', 'borderColor', 'borderWidth', 'titleHeight', 'fontSize', 'fontFamily', 'fontBpp', 'fontGlyphExtra', 'fontIncludeAscii', 'fontGlyphRanges', 'fontSpacing', 'fontSmartMono', 'alpha', 'locked']
+  },
+  {
+    type: 'spinner',
+    name: '旋转加载',
+    icon: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.35"/><circle cx="12" cy="3" r="2" fill="currentColor"/><circle cx="19" cy="7" r="1.6" fill="currentColor" opacity="0.7"/><circle cx="21" cy="14" r="1.3" fill="currentColor" opacity="0.5"/></svg>',
+    category: 'display',
+    defaultSize: [64, 64],
+    properties: ['color', 'radiusIn', 'radiusOut', 'segCount', 'period', 'angle', 'autoStart', 'alpha', 'locked']
+  },
+  {
+    type: 'charge',
+    name: '充电电池',
+    icon: '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="5" y="9" width="9" height="6" rx="1" fill="currentColor"/><line x1="22" y1="10" x2="22" y2="14"/></svg>',
+    category: 'display',
+    defaultSize: [140, 60],
+    properties: ['level', 'fillColor', 'bodyColor', 'bubbleColor', 'showPercentage', 'vertical', 'animated', 'fontSize', 'fontFamily', 'fontBpp', 'fontGlyphExtra', 'fontIncludeAscii', 'fontGlyphRanges', 'fontSpacing', 'fontSmartMono', 'locked']
+  },
+  {
+    type: 'canvas',
+    name: '画布',
+    icon: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 17l5-6 4 4 3-3 2 3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+    category: 'special',
+    defaultSize: [160, 100],
+    properties: ['painterCb', 'privateData', 'locked']
+  },
+  {
+    type: 'gif',
+    name: 'GIF动画',
+    icon: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="5" y="16" font-size="8" fill="currentColor" stroke="none">GIF</text></svg>',
+    category: 'image',
+    defaultSize: [120, 120],
+    properties: ['frames', 'pixmapFormat', 'repeatCount', 'frameInterval', 'finishDelay', 'autoPlay', 'startCb', 'readyCb', 'completeCb', 'locked']
+  },
+  {
+    type: 'coverflow',
+    name: '卡片流',
+    icon: '<svg viewBox="0 0 24 24"><rect x="8" y="5" width="8" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="7" width="4" height="10" rx="1" fill="currentColor" opacity="0.4"/><rect x="17" y="7" width="4" height="10" rx="1" fill="currentColor" opacity="0.4"/></svg>',
+    category: 'special',
+    defaultSize: [260, 150],
+    properties: ['cards', 'index', 'animTime', 'radius', 'cardEventCb', 'pixmapFormat', 'locked']
+  },
+  {
+    type: 'viewlist',
+    name: '虚拟列表',
+    icon: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="13" x2="21" y2="13"/><line x1="3" y1="17" x2="21" y2="17"/></svg>',
+    category: 'display',
+    defaultSize: [200, 180],
+    properties: ['itemNum', 'itemHeight', 'marginX', 'marginY', 'selected', 'bgColor', 'borderColor', 'borderWidth', 'radius', 'alpha', 'textColor', 'subtextColor', 'selectedColor', 'pixmap', 'pixmapFormat', 'itemGetCb', 'itemDrawCb', 'itemClickCb', 'fontSize', 'fontFamily', 'fontBpp', 'fontGlyphExtra', 'fontIncludeAscii', 'fontGlyphRanges', 'fontSpacing', 'fontSmartMono', 'locked']
+  },
+  {
+    type: 'explorer',
+    name: '资源管理器',
+    icon: '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+    category: 'special',
+    defaultSize: [220, 180],
+    properties: ['rootText', 'radius', 'textColor', 'cardColor', 'cardBorderColor', 'cardRadius', 'selColor', 'selBorderColor', 'selBorderWidth', 'selectedColor', 'borderColor', 'borderWidth', 'bgColor', 'pathColor', 'iconWidth', 'alpha', 'fontSize', 'fontFamily', 'fontBpp', 'fontGlyphExtra', 'fontIncludeAscii', 'fontGlyphRanges', 'fontSpacing', 'fontSmartMono', 'locked']
+  },
+  {
+    type: 'filebrowser',
+    name: '文件浏览器',
+    icon: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 8h5M6 12h9M6 16h7" stroke="currentColor" stroke-width="1.5"/></svg>',
+    category: 'special',
+    defaultSize: [220, 180],
+    properties: ['rootText', 'radius', 'textColor', 'iconColor', 'cardColor', 'cardBorderColor', 'cardRadius', 'selColor', 'selBorderColor', 'selBorderWidth', 'selectedColor', 'borderColor', 'borderWidth', 'bgColor', 'pathColor', 'iconWidth', 'alpha', 'fontSize', 'fontFamily', 'fontBpp', 'fontGlyphExtra', 'fontIncludeAscii', 'fontGlyphRanges', 'fontSpacing', 'fontSmartMono', 'locked']
+  },
+  {
+    type: 'filedialog',
+    name: '文件对话框',
+    icon: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="3" y1="8" x2="21" y2="8"/><rect x="13" y="16" width="6" height="3" rx="1" fill="currentColor"/></svg>',
+    category: 'special',
+    defaultSize: [240, 200],
+    properties: ['dialogMode', 'devName', 'rootText', 'confirmCb', 'iconWidth', 'bgColor', 'textColor', 'cardColor', 'cardBorderColor', 'cardRadius', 'selColor', 'selBorderColor', 'selBorderWidth', 'fontSize', 'fontFamily', 'fontBpp', 'fontGlyphExtra', 'fontIncludeAscii', 'fontGlyphRanges', 'fontSpacing', 'fontSmartMono', 'locked']
+  },
+  {
+    type: 'avi',
+    name: 'AVI播放器',
+    icon: '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9l6 3-6 3z" fill="currentColor"/></svg>',
+    category: 'image',
+    defaultSize: [200, 150],
+    properties: ['file', 'loop', 'fps', 'autoPlay', 'locked']
   }
 ];
 
@@ -954,6 +1034,43 @@ export const PROP_META = {
   keyCallback: { label: '按键回调函数', type: 'text', placeholder: 'C 函数名，如 keyboard_key_cb（需自行实现）' },
   painterCb: { label: '绘制回调函数', type: 'text', placeholder: '例如: my_canvas_painter' },
   privateData: { label: '私有数据指针', type: 'text', placeholder: 'C 变量名或 NULL' },
+  segCount: { label: '圆点数量', type: 'number', min: 3, max: 30 },
+  period: { label: '旋转周期(ms)', type: 'number', min: 100, max: 10000 },
+  autoStart: { label: '自动旋转', type: 'bool' },
+  bubbleColor: { label: '气泡颜色', type: 'color' },
+  animated: { label: '启用动画', type: 'bool' },
+  frames: { label: '帧图片列表', type: 'text', placeholder: '每行一个图片路径，按顺序播放' },
+  repeatCount: { label: '重复次数', type: 'number', min: 0, max: 65535 },
+  frameInterval: { label: '帧间隔(ms)', type: 'number', min: 0, max: 60000 },
+  finishDelay: { label: '末帧停留(ms)', type: 'number', min: 0, max: 60000 },
+  autoPlay: { label: '自动播放', type: 'bool' },
+  startCb: { label: '开始回调函数', type: 'text', placeholder: 'C 函数名（需自行实现）' },
+  readyCb: { label: '帧显示回调函数', type: 'text', placeholder: 'C 函数名（需自行实现）' },
+  completeCb: { label: '完成回调函数', type: 'text', placeholder: 'C 函数名（需自行实现）' },
+  cards: { label: '卡片列表', type: 'text', placeholder: '每行一张: 图片路径 或 图片路径|文本' },
+  index: { label: '当前卡片索引', type: 'number', min: 0, max: 99 },
+  animTime: { label: '切换动画时长(ms)', type: 'number', min: 0, max: 5000 },
+  cardEventCb: { label: '卡片激活回调', type: 'text', placeholder: 'C 函数名（需自行实现）' },
+  itemNum: { label: '列表项总数', type: 'number', min: 0, max: 100000 },
+  marginX: { label: '项水平边距', type: 'number', min: 0, max: 50 },
+  marginY: { label: '项垂直边距', type: 'number', min: 0, max: 50 },
+  subtextColor: { label: '副文本颜色', type: 'color' },
+  itemGetCb: { label: '项数据回调函数', type: 'text', placeholder: 'C 函数名（需自行实现）' },
+  itemDrawCb: { label: '项绘制回调函数', type: 'text', placeholder: 'C 函数名（需自行实现）' },
+  itemClickCb: { label: '项点击回调函数', type: 'text', placeholder: 'C 函数名（需自行实现）' },
+  selColor: { label: '选中卡片背景色', type: 'color' },
+  selBorderColor: { label: '选中卡片边框色', type: 'color' },
+  selBorderWidth: { label: '选中卡片边框宽', type: 'number', min: 0, max: 20 },
+  pathColor: { label: '路径栏颜色', type: 'color' },
+  iconColor: { label: '图标颜色', type: 'color' },
+  iconWidth: { label: '图标列宽', type: 'number', min: 0, max: 200 },
+  rootText: { label: '根目录标题', type: 'text', placeholder: '留空使用默认' },
+  dialogMode: { label: '对话框模式', type: 'select', options: [['file', '选择文件'], ['dir', '选择目录']] },
+  devName: { label: '设备名', type: 'text', placeholder: '如 /sd，留空从根开始' },
+  confirmCb: { label: '确认回调函数', type: 'text', placeholder: 'C 函数名（需自行实现）' },
+  file: { label: '视频文件路径', type: 'text', placeholder: '设备上的 AVI 文件路径，如 /sd/demo.avi' },
+  loop: { label: '循环播放', type: 'bool' },
+  fps: { label: '帧率(0=按文件)', type: 'number', min: 0, max: 60 },
   parentId: { label: '父对象', type: 'parentSelect' },
 
   // 事件回调属性（按 SGL 事件类型）
@@ -1128,9 +1245,9 @@ export const WIDGET_CATEGORIES = [
   { id: 'basic', name: '基础图形', types: ['rect', 'rect_ext', 'circle', 'ring', 'arc', 'line', 'polygon', 'curve'] },
   { id: 'interactive', name: '交互组件', types: ['button', 'switch', 'checkbox', 'slider', 'numberkbd', 'keyboard', 'dropdown', 'roller', 'stepper', 'menu'] },
   { id: 'text', name: '文本组件', types: ['label', 'label_ext', 'slimlabel', 'span', 'textbox', 'textedit', 'textline', 'textlist', 'arc_label'] },
-  { id: 'display', name: '显示组件', types: ['progress', 'bar', 'gauge', 'spectrum', 'battery', 'led', 'qrcode', 'scope', 'chart', 'analogclock', 'calendar', 'digitalclock', 'table'] },
-  { id: 'special', name: '特殊组件', types: ['msgbox', 'box', 'win', 'winslate', 'tabview', 'scrollview', 'toast', '2dball', 'sprite', 'statusbar', 'launcher'] },
-  { id: 'image', name: '图像组件', types: ['icon', 'img_ext', 'img', 'barcode'] }
+  { id: 'display', name: '显示组件', types: ['progress', 'bar', 'gauge', 'spectrum', 'battery', 'charge', 'spinner', 'led', 'qrcode', 'scope', 'chart', 'analogclock', 'calendar', 'digitalclock', 'table', 'viewlist'] },
+  { id: 'special', name: '特殊组件', types: ['msgbox', 'box', 'win', 'winslate', 'tabview', 'scrollview', 'toast', '2dball', 'sprite', 'statusbar', 'launcher', 'canvas', 'coverflow', 'explorer', 'filebrowser', 'filedialog'] },
+  { id: 'image', name: '图像组件', types: ['icon', 'img_ext', 'img', 'barcode', 'gif', 'avi'] }
 ];
 
 // ============ 组件默认值工厂 ============
@@ -1256,6 +1373,26 @@ export function createWidgetDefaults(type) {
       return { ...base, text: '标签', textColor: '#000000', bgFlag: false, bgColor: '#FFFFFF', radius: 0, align: 'CENTER', fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, angle: 0, offsetX: 0, offsetY: 0, textBuffer: '', textFmt: '', textFmtDynamic: '', alpha: 255 };
     case 'label_ext':
       return { ...base, text: '标签文本', textColor: '#000000', bgColor: 'transparent', bgFlag: false, align: 'LEFT_MID', fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, textOffsetX: 0, textOffsetY: 0, textRotation: 0, radius: 0, textBuffer: '', textFmt: '', textFmtDynamic: '', alpha: 255 };
+    case 'spinner':
+      return { ...base, color: '#FFFFFF', radiusIn: 0, radiusOut: 0, segCount: 12, period: 1200, angle: 0, autoStart: true };
+    case 'charge':
+      return { ...base, level: 60, fillColor: '#00C86E', bodyColor: '#1E2630', bubbleColor: '#BEFFE1', showPercentage: true, vertical: false, animated: true, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false };
+    case 'canvas':
+      return { ...base, painterCb: '', privateData: '' };
+    case 'gif':
+      return { ...base, frames: '', pixmapFormat: 'ARGB4444', repeatCount: 65535, frameInterval: 100, finishDelay: 0, autoPlay: true, startCb: '', readyCb: '', completeCb: '' };
+    case 'coverflow':
+      return { ...base, cards: '', index: 0, animTime: 260, radius: 24, cardEventCb: '', pixmapFormat: 'RGB565' };
+    case 'viewlist':
+      return { ...base, itemNum: 20, itemHeight: 40, marginX: 2, marginY: 2, selected: -1, bgColor: '#FFFFFF', borderColor: '#000000', borderWidth: 1, radius: 0, alpha: 255, textColor: '#000000', subtextColor: '#7F7F7F', selectedColor: '#7F7F7F', pixmap: '', pixmapFormat: 'RGB565', itemGetCb: '', itemDrawCb: '', itemClickCb: '', fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false };
+    case 'explorer':
+      return { ...base, rootText: '', radius: 0, textColor: '#000000', cardColor: '#F1F7FF', cardBorderColor: '#D5E6FF', cardRadius: 4, selColor: '#7F7F7F', selBorderColor: '#79B1FE', selBorderWidth: 2, selectedColor: '#7F7F7F', borderColor: '#000000', borderWidth: 1, bgColor: '#FFFFFF', pathColor: '#F5DEB3', iconWidth: 0, alpha: 255, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false };
+    case 'filebrowser':
+      return { ...base, rootText: '', radius: 0, textColor: '#000000', iconColor: '#79B1FE', cardColor: '#F1F7FF', cardBorderColor: '#D5E6FF', cardRadius: 4, selColor: '#7F7F7F', selBorderColor: '#79B1FE', selBorderWidth: 2, selectedColor: '#7F7F7F', borderColor: '#000000', borderWidth: 1, bgColor: '#FFFFFF', pathColor: '#F5DEB3', iconWidth: 0, alpha: 255, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false };
+    case 'filedialog':
+      return { ...base, dialogMode: 'file', devName: '', rootText: '', confirmCb: '', iconWidth: 0, bgColor: '#FFFFFF', textColor: '#000000', cardColor: '#F1F7FF', cardBorderColor: '#D5E6FF', cardRadius: 4, selColor: '#7F7F7F', selBorderColor: '#79B1FE', selBorderWidth: 2, fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false };
+    case 'avi':
+      return { ...base, file: '', loop: true, fps: 0, autoPlay: true };
     default:
       return { ...base, color: '#8b5cf6', bgColor: '#313149', borderColor: '#3d3d5c', borderWidth: 1, radius: 4 };
   }
@@ -1318,7 +1455,16 @@ export const WIDGET_DEFAULTS = {
   img_ext: { pixmap: '', pixmapFormat: 'RGB565', rotation: 0, scaleUniform: 0, scaleX: 0, scaleY: 0, pivotX: '', pivotY: '', readOps: '', alpha: 255 },
   img: { pixmap: '', pixmapFormat: 'RGB565', pixmapNum: 1, pixmapIndex: 0, autoRefresh: false, readOps: '', alpha: 255 },
   arc_label: { text: '标签', textColor: '#000000', bgFlag: false, bgColor: '#FFFFFF', radius: 0, align: 'CENTER', fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, angle: 0, offsetX: 0, offsetY: 0, textBuffer: '', textFmt: '', textFmtDynamic: '', alpha: 255 },
-  label_ext: { text: '标签文本', textColor: '#000000', bgColor: 'transparent', bgFlag: false, align: 'CENTER', fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, textOffsetX: 0, textOffsetY: 0, textRotation: 0, radius: 0, textBuffer: '', textFmt: '', textFmtDynamic: '', alpha: 255 },
+  label_ext: { text: '标签文本', textColor: '#000000', bgColor: 'transparent', bgFlag: false, align: 'CENTER', fontSize: 14, fontFamily: '', fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false, textOffsetX: 0, textOffsetY: 0, textRotation: 0, radius: 0, textBuffer: '', textFmt: '', textFmtDynamic: '', alpha: 255 },  spinner: { color: '#FFFFFF', radiusIn: 0, radiusOut: 0, segCount: 12, period: 1200, angle: 0, autoStart: true, alpha: 255 },
+  charge: { level: 60, fillColor: '#00C86E', bodyColor: '#1E2630', bubbleColor: '#BEFFE1', showPercentage: true, vertical: false, animated: true, fontFamily: '', fontSize: 14, fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false },
+  canvas: { painterCb: '', privateData: '' },
+  gif: { frames: '', pixmapFormat: 'ARGB4444', repeatCount: 65535, frameInterval: 100, finishDelay: 0, autoPlay: true, startCb: '', readyCb: '', completeCb: '' },
+  coverflow: { cards: '', index: 0, animTime: 260, radius: 24, cardEventCb: '', pixmapFormat: 'RGB565' },
+  viewlist: { itemNum: 20, itemHeight: 40, marginX: 2, marginY: 2, selected: -1, bgColor: '#FFFFFF', borderColor: '#000000', borderWidth: 1, radius: 0, alpha: 255, textColor: '#000000', subtextColor: '#7F7F7F', selectedColor: '#7F7F7F', pixmap: '', pixmapFormat: 'RGB565', itemGetCb: '', itemDrawCb: '', itemClickCb: '', fontFamily: '', fontSize: 14, fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false },
+  explorer: { rootText: '', radius: 0, textColor: '#000000', cardColor: '#F1F7FF', cardBorderColor: '#D5E6FF', cardRadius: 4, selColor: '#7F7F7F', selBorderColor: '#79B1FE', selBorderWidth: 2, selectedColor: '#7F7F7F', borderColor: '#000000', borderWidth: 1, bgColor: '#FFFFFF', pathColor: '#F5DEB3', iconWidth: 0, alpha: 255, fontFamily: '', fontSize: 14, fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false },
+  filebrowser: { rootText: '', radius: 0, textColor: '#000000', iconColor: '#79B1FE', cardColor: '#F1F7FF', cardBorderColor: '#D5E6FF', cardRadius: 4, selColor: '#7F7F7F', selBorderColor: '#79B1FE', selBorderWidth: 2, selectedColor: '#7F7F7F', borderColor: '#000000', borderWidth: 1, bgColor: '#FFFFFF', pathColor: '#F5DEB3', iconWidth: 0, alpha: 255, fontFamily: '', fontSize: 14, fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false },
+  filedialog: { dialogMode: 'file', devName: '', rootText: '', confirmCb: '', iconWidth: 0, bgColor: '#FFFFFF', textColor: '#000000', cardColor: '#F1F7FF', cardBorderColor: '#D5E6FF', cardRadius: 4, selColor: '#7F7F7F', selBorderColor: '#79B1FE', selBorderWidth: 2, fontFamily: '', fontSize: 14, fontBpp: 4, fontGlyphExtra: '', fontIncludeAscii: false, fontGlyphRanges: '', fontSpacing: 0, fontSmartMono: false },
+  avi: { file: '', loop: true, fps: 0, autoPlay: true },
 };
 
 // 判断属性值是否需要生成代码（图片属性专用：只有非空才生成）
@@ -1362,6 +1508,20 @@ function iconVarName(iconPath) {
 }
 
 // 判断属性值是否需要生成代码：只要属性有有效值就生成，不跳过默认值
+// 解析多图路径列表（gif 帧 / 卡片流等）：按行或分号分隔
+function parseImagePathList(s) {
+  return String(s || '').split(/[\n;]+/).map(x => x.trim()).filter(Boolean);
+}
+
+// 解析卡片流卡片列表：每行 "图片路径" 或 "图片路径|文本"
+function parseCoverflowCards(s) {
+  return String(s || '').split(/\n+/).map(line => line.trim()).filter(Boolean).map(line => {
+    const idx = line.indexOf('|');
+    if (idx >= 0) return { pixmap: line.slice(0, idx).trim(), text: line.slice(idx + 1).trim() };
+    return { pixmap: line, text: '' };
+  }).filter(c => c.pixmap);
+}
+
 function shouldGenerateValue(value, defaults, prop) {
   // undefined / null 不生成
   if (value === undefined || value === null) return false;
@@ -1407,10 +1567,14 @@ function getWidgetTextForFont(w) {
   if (w.type === 'chart') {
     return undefined;
   }
-  // battery 开启百分比时显示 "N%"，必须有字体（无 text 属性）
-  if (w.type === 'battery') {
+  // battery / charge 开启百分比时显示 "N%"，必须有字体（无 text 属性）
+  if (w.type === 'battery' || w.type === 'charge') {
     if (w.showPercentage) return '0123456789%';
     return '';
+  }
+  // 文件列表类控件文本来自文件系统，字体按需生成
+  if (w.type === 'viewlist' || w.type === 'explorer' || w.type === 'filebrowser' || w.type === 'filedialog') {
+    return undefined;
   }
   // numberkbd/keyboard 内部有固定按键字符表，总是需要字体
   if (w.type === 'numberkbd' || w.type === 'keyboard') {
@@ -1444,7 +1608,7 @@ function shouldGenerateFont(w, defaults) {
   let effFamily = resolveEffectiveFontFamily(w.fontFamily);
   const textSource = getWidgetTextForFont(w);
   // battery 显示百分比但未选字体时，回退到项目第一个字体资源
-  if (!effFamily && w.type === 'battery' && w.showPercentage) {
+  if (!effFamily && (w.type === 'battery' || w.type === 'charge') && w.showPercentage) {
     const fonts = _codegenContextFonts || [];
     if (fonts.length > 0 && fonts[0].path) effFamily = fonts[0].path;
   }
@@ -1590,6 +1754,7 @@ export function generateSGLCode(project) {
   // 图片/图标取模：extern 声明，由 CMake 编译 demo/pixmaps|icons/*.c（与字体同一路径）
   const pixmapExterns = new Set();
   const iconExterns = new Set();
+  let hasGifFrames = false;
   project.pages.forEach(page => {
     if (shouldGeneratePixmap(page.pixmap)) {
       pixmapExterns.add(pixmapVarName(page.pixmap, page.pixmapFormat));
@@ -1615,6 +1780,14 @@ export function generateSGLCode(project) {
             }
           });
         }
+        if (w.type === 'gif') {
+          const gifFrameList = parseImagePathList(w.frames);
+          if (gifFrameList.length > 0) hasGifFrames = true;
+          gifFrameList.forEach(p => pixmapExterns.add(pixmapVarName(p, w.pixmapFormat || 'RGB565')));
+        }
+        if (w.type === 'coverflow') {
+          parseCoverflowCards(w.cards).forEach(c => pixmapExterns.add(pixmapVarName(c.pixmap, w.pixmapFormat || 'RGB565')));
+        }
       });
     }
   });
@@ -1626,6 +1799,12 @@ export function generateSGLCode(project) {
       code += `extern const sgl_pixmap_t ${name};\n`;
     });
     code += '\n';
+  }
+  if (hasGifFrames) {
+    code += `/* gif 帧数组要求连续存放的 sgl_pixmap_t；取模符号是独立 const 结构体（含 const 成员，不能整体赋值），\n`;
+    code += ` * 因此用下面的辅助函数逐字段拷贝描述符（像素数据仍指向只读取模数组）。 */\n`;
+    code += `static void sgl_ui_gif_frame_copy(sgl_pixmap_t *dst, const sgl_pixmap_t *src)\n{\n`;
+    code += `    dst->width = src->width;\n    dst->height = src->height;\n    dst->format = src->format;\n    dst->bitmap.array = src->bitmap.array;\n}\n\n`;
   }
   if (iconExterns.size > 0) {
     code += `/* ============================================\n`;
@@ -1731,6 +1910,36 @@ export function generateSGLCode(project) {
       code += `    }\n`;
       code += `}\n\n`;
     });
+  }
+
+  // 收集用户自行实现的回调函数名，生成原型声明（避免 C99 隐式声明告警/报错）
+  const userCbProtos = new Map();
+  const addUserCb = (name, proto) => {
+    const cb = String(name || '').trim();
+    if (cb && isValidCIdentifier(cb) && !userCbProtos.has(cb)) userCbProtos.set(cb, proto);
+  };
+  project.pages.forEach(page => {
+    if (!Array.isArray(page.widgets)) return;
+    page.widgets.forEach(w => {
+      if (w.type === 'canvas') addUserCb(w.painterCb, 'void %s(sgl_surf_t *surf, sgl_area_t *area, sgl_obj_t *obj)');
+      if (w.type === 'gif') {
+        ['startCb', 'readyCb', 'completeCb'].forEach(k => addUserCb(w[k], 'void %s(sgl_obj_t *obj)'));
+      }
+      if (w.type === 'coverflow') addUserCb(w.cardEventCb, 'void %s(sgl_event_t *evt, int16_t index)');
+      if (w.type === 'viewlist') {
+        addUserCb(w.itemGetCb, 'void %s(sgl_obj_t *list, int32_t index, sgl_viewlist_item_t *item)');
+        addUserCb(w.itemDrawCb, 'void %s(sgl_obj_t *list, sgl_surf_t *surf, sgl_area_t *clip, sgl_area_t *coords, const sgl_viewlist_item_t *item, bool selected)');
+        addUserCb(w.itemClickCb, 'void %s(sgl_obj_t *list, int32_t index, const sgl_viewlist_item_t *item)');
+      }
+      if (w.type === 'filedialog') addUserCb(w.confirmCb, 'void %s(sgl_obj_t *dialog, const char *path, void *user_data)');
+    });
+  });
+  if (userCbProtos.size > 0) {
+    code += `/* === 用户回调函数原型（请在 USER CODE functions 区实现） === */\n`;
+    userCbProtos.forEach((proto, name) => {
+      code += proto.replace('%s', name) + ';\n';
+    });
+    code += '\n';
   }
 
   // 按父子层级排序控件的辅助函数：父控件在前，子控件在后
@@ -1843,6 +2052,39 @@ export function generateSGLCode(project) {
           code += `    static const sgl_menu_def_t ${objId}_root = { "${escapeStr(w.titleText || '菜单')}", NULL, 0 };\n`;
         }
         code += `    sgl_obj_t *${objId} = sgl_menu_create(${parentObjId}, &${objId}_root);\n`;
+      } else if (w.type === 'gif') {
+        // gif 需要先准备帧 pixmap 数组，再交给 set_frames（create 只创建空壳）
+        const gifFrames = parseImagePathList(w.frames);
+        const gifFmt = w.pixmapFormat || 'RGB565';
+        if (gifFrames.length > 0) {
+          // sgl_gif_set_frames 需要连续存放的 sgl_pixmap_t 数组；
+          // 外部取模文件里的 pixmap_xxx 是独立常量结构体，C 语言不允许用它们直接做静态数组初始化，
+          // 因此声明静态数组并在运行时逐个结构体拷贝（描述符浅拷贝，指向只读像素数据，安全）。
+          code += `    static sgl_pixmap_t ${objId}_frames[${gifFrames.length}];\n`;
+          gifFrames.forEach((p, idx) => {
+            code += `    sgl_ui_gif_frame_copy(&${objId}_frames[${idx}], &${pixmapVarName(p, gifFmt)});\n`;
+          });
+        }
+        code += `    sgl_obj_t *${objId} = sgl_gif_create(${parentObjId});\n`;
+      } else if (w.type === 'coverflow') {
+        const cfCards = parseCoverflowCards(w.cards);
+        const cfFmt = w.pixmapFormat || 'RGB565';
+        if (cfCards.length > 0) {
+          code += `    static const sgl_coverflow_card_t ${objId}_cards[] = {\n`;
+          cfCards.forEach(c => {
+            code += `        { .pixmap = &${pixmapVarName(c.pixmap, cfFmt)}, .text = "${escapeStr(c.text || '')}" },\n`;
+          });
+          code += `    };\n`;
+          code += `    sgl_obj_t *${objId} = sgl_coverflow_create(${parentObjId}, ${objId}_cards, ${cfCards.length});\n`;
+        } else {
+          // 未配置卡片图片时 sgl_coverflow_create 返回 NULL，退化为占位矩形保证后续代码安全
+          codegenLog(`[WARN] 卡片流 '${w.name || w.id}' 未设置卡片图片，已退化为占位矩形`, 'warn');
+          code += `    sgl_obj_t *${objId} = sgl_rect_create(${parentObjId});\n`;
+        }
+      } else if (w.type === 'filedialog') {
+        const fdFn = w.dialogMode === 'dir' ? 'sgl_filedialog_open_dir' : 'sgl_filedialog_open_file';
+        const fdDev = w.devName && String(w.devName).trim() ? `"${escapeStr(String(w.devName).trim())}"` : 'NULL';
+        code += `    sgl_obj_t *${objId} = ${fdFn}(${parentObjId}, ${fdDev});\n`;
       } else {
         code += `    sgl_obj_t *${objId} = ${createFn}(${parentObjId});\n`;
       }
@@ -2291,7 +2533,15 @@ function getSglCreateFn(type) {
     'stepper': 'sgl_stepper_create',
     'tabview': 'sgl_tabview_create',
     'scrollview': 'sgl_scrollview_create',
-    'curve': 'sgl_curve_create'
+    'curve': 'sgl_curve_create',
+    'spinner': 'sgl_spinner_create',
+    'charge': 'sgl_charge_create',
+    'canvas': 'sgl_canvas_create',
+    'gif': 'sgl_gif_create',
+    'viewlist': 'sgl_viewlist_create',
+    'explorer': 'sgl_explorer_create',
+    'filebrowser': 'sgl_filebrowser_create',
+    'avi': 'sgl_avi_create'
   };
   return map[type] || 'sgl_rect_create';
 }
@@ -3582,6 +3832,140 @@ function getSglSetters(w, project) {
         setters.push(`sgl_arc_label_set_text_offset(${obj(w)}, ${w.offsetX || 0}, ${w.offsetY || 0});`);
       }
       break;
+
+    case 'spinner': {
+      if (shouldGenerateValue(w.color, defaults, 'color')) setters.push(`sgl_spinner_set_color(${obj(w)}, ${hexToSglColor(w.color)});`);
+      if (shouldGenerateValue(w.alpha, defaults, 'alpha')) setters.push(`sgl_spinner_set_alpha(${obj(w)}, ${w.alpha});`);
+      const spIn = Number(w.radiusIn) || 0;
+      const spOut = Number(w.radiusOut) || 0;
+      if (spOut > 0) setters.push(`sgl_spinner_set_radius(${obj(w)}, ${Math.max(0, spIn)}, ${spOut});`);
+      if (shouldGenerateValue(w.segCount, defaults, 'segCount')) setters.push(`sgl_spinner_set_seg_count(${obj(w)}, ${Math.max(3, Math.min(30, Math.round(Number(w.segCount) || 12)))});`);
+      if (shouldGenerateValue(w.period, defaults, 'period')) setters.push(`sgl_spinner_set_period(${obj(w)}, ${Math.max(100, Math.round(Number(w.period) || 1200))});`);
+      if (shouldGenerateValue(w.angle, defaults, 'angle')) setters.push(`sgl_spinner_set_angle(${obj(w)}, ${Math.round(Number(w.angle) || 0)});`);
+      if (w.autoStart) setters.push(`sgl_spinner_start(${obj(w)});`);
+      break;
+    }
+
+    case 'charge': {
+      const chLevel = w.level != null ? w.level : 60;
+      setters.push(`sgl_charge_set_level(${obj(w)}, ${Math.max(0, Math.min(100, Math.round(Number(chLevel) || 0)))});`);
+      if (w.fillColor) setters.push(`sgl_charge_set_fill_color(${obj(w)}, ${hexToSglColor(w.fillColor)});`);
+      if (w.bodyColor) setters.push(`sgl_charge_set_body_color(${obj(w)}, ${hexToSglColor(w.bodyColor)});`);
+      if (w.bubbleColor) setters.push(`sgl_charge_set_bubble_color(${obj(w)}, ${hexToSglColor(w.bubbleColor)});`);
+      setters.push(`sgl_charge_show_percentage(${obj(w)}, ${w.showPercentage ? 'true' : 'false'});`);
+      setters.push(`sgl_charge_set_vertical(${obj(w)}, ${w.vertical ? 'true' : 'false'});`);
+      setters.push(`sgl_charge_set_animated(${obj(w)}, ${w.animated ? 'true' : 'false'});`);
+      if (shouldGenerateFont(w, defaults)) {
+        setters.push(`sgl_charge_set_font(${obj(w)}, &${getWidgetFontId(w, project)});`);
+      }
+      break;
+    }
+
+    case 'canvas': {
+      const cvCb = w.painterCb && String(w.painterCb).trim();
+      if (cvCb && isValidCIdentifier(cvCb)) setters.push(`sgl_canvas_set_painter_cb(${obj(w)}, ${cvCb});`);
+      const cvPriv = w.privateData && String(w.privateData).trim();
+      if (cvPriv) setters.push(`sgl_canvas_set_private(${obj(w)}, (void *)${cvPriv});`);
+      break;
+    }
+
+    case 'gif': {
+      const gifFrames = parseImagePathList(w.frames);
+      if (gifFrames.length > 0) {
+        setters.push(`sgl_gif_set_frames(${obj(w)}, ${w.width}, ${w.height}, ${gifFrames.length}, ${obj(w)}_frames);`);
+      }
+      if (shouldGenerateValue(w.repeatCount, defaults, 'repeatCount')) {
+        const rc = Math.round(Number(w.repeatCount));
+        setters.push(rc >= 65535 ? `sgl_gif_set_repeat_count(${obj(w)}, SGL_GIF_REPEAT_INFINITE);` : `sgl_gif_set_repeat_count(${obj(w)}, ${Math.max(0, rc)});`);
+      }
+      if (shouldGenerateValue(w.frameInterval, defaults, 'frameInterval')) setters.push(`sgl_gif_set_frame_interval(${obj(w)}, ${Math.max(0, Math.round(Number(w.frameInterval) || 0))});`);
+      if (shouldGenerateValue(w.finishDelay, defaults, 'finishDelay')) setters.push(`sgl_gif_set_finish_delay(${obj(w)}, ${Math.max(0, Math.round(Number(w.finishDelay) || 0))});`);
+      [['startCb', 'sgl_gif_set_start_cb'], ['readyCb', 'sgl_gif_set_ready_cb'], ['completeCb', 'sgl_gif_set_complete_cb']].forEach(([k, fn]) => {
+        const cb = w[k] && String(w[k]).trim();
+        if (cb && isValidCIdentifier(cb)) setters.push(`${fn}(${obj(w)}, ${cb});`);
+      });
+      if (w.autoPlay) setters.push(`sgl_gif_start(${obj(w)});`);
+      break;
+    }
+
+    case 'coverflow': {
+      const cfCards = parseCoverflowCards(w.cards);
+      if (cfCards.length > 0) {
+        if (shouldGenerateValue(w.index, defaults, 'index')) setters.push(`sgl_coverflow_set_index(${obj(w)}, ${Math.max(0, Math.round(Number(w.index) || 0))});`);
+        if (shouldGenerateValue(w.animTime, defaults, 'animTime')) setters.push(`sgl_coverflow_set_anim_time(${obj(w)}, ${Math.max(0, Math.round(Number(w.animTime) || 0))});`);
+        if (shouldGenerateValue(w.radius, defaults, 'radius')) setters.push(`sgl_coverflow_set_radius(${obj(w)}, ${Math.round(Number(w.radius) || 0)});`);
+        const cfCb = w.cardEventCb && String(w.cardEventCb).trim();
+        if (cfCb && isValidCIdentifier(cfCb)) setters.push(`sgl_coverflow_set_card_event_cb(${obj(w)}, ${cfCb}, NULL);`);
+      }
+      break;
+    }
+
+    case 'viewlist': {
+      if (shouldGenerateValue(w.itemNum, defaults, 'itemNum')) setters.push(`sgl_viewlist_set_item_num(${obj(w)}, ${Math.max(0, Math.round(Number(w.itemNum) || 0))});`);
+      if (shouldGenerateValue(w.itemHeight, defaults, 'itemHeight')) setters.push(`sgl_viewlist_set_item_height(${obj(w)}, ${Math.max(1, Math.round(Number(w.itemHeight) || 40))});`);
+      if (shouldGenerateValue(w.marginX, defaults, 'marginX') || shouldGenerateValue(w.marginY, defaults, 'marginY')) {
+        setters.push(`sgl_viewlist_set_item_margin(${obj(w)}, ${Math.max(0, Math.round(Number(w.marginX) || 0))}, ${Math.max(0, Math.round(Number(w.marginY) || 0))});`);
+      }
+      if (w.selected != null && w.selected !== '' && Number(w.selected) >= 0) setters.push(`sgl_viewlist_set_selected(${obj(w)}, ${Math.round(Number(w.selected))});`);
+      if (w.bgColor) setters.push(`sgl_viewlist_set_bg_color(${obj(w)}, ${hexToSglColor(w.bgColor)});`);
+      if (shouldGenerateValue(w.alpha, defaults, 'alpha')) setters.push(`sgl_viewlist_set_alpha(${obj(w)}, ${w.alpha});`);
+      if (w.borderWidth != null) setters.push(`sgl_viewlist_set_border_width(${obj(w)}, ${Math.max(0, Math.round(Number(w.borderWidth) || 0))});`);
+      if (w.borderColor) setters.push(`sgl_viewlist_set_border_color(${obj(w)}, ${hexToSglColor(w.borderColor)});`);
+      if (shouldGeneratePixmap(w.pixmap)) setters.push(`sgl_viewlist_set_pixmap(${obj(w)}, &${pixmapVarName(w.pixmap, w.pixmapFormat || 'RGB565')});`);
+      if (shouldGenerateValue(w.radius, defaults, 'radius')) setters.push(`sgl_viewlist_set_radius(${obj(w)}, ${Math.max(0, Math.min(255, Math.round(Number(w.radius) || 0)))});`);
+      if (w.textColor) setters.push(`sgl_viewlist_set_text_color(${obj(w)}, ${hexToSglColor(w.textColor)});`);
+      if (w.subtextColor) setters.push(`sgl_viewlist_set_subtext_color(${obj(w)}, ${hexToSglColor(w.subtextColor)});`);
+      if (w.selectedColor) setters.push(`sgl_viewlist_set_selected_color(${obj(w)}, ${hexToSglColor(w.selectedColor)});`);
+      if (shouldGenerateFont(w, defaults)) setters.push(`sgl_viewlist_set_font(${obj(w)}, &${getWidgetFontId(w, project)});`);
+      [['itemGetCb', 'sgl_viewlist_set_item_get_cb'], ['itemDrawCb', 'sgl_viewlist_set_item_draw_cb'], ['itemClickCb', 'sgl_viewlist_set_item_click_cb']].forEach(([k, fn]) => {
+        const cb = w[k] && String(w[k]).trim();
+        if (cb && isValidCIdentifier(cb)) setters.push(`${fn}(${obj(w)}, ${cb});`);
+      });
+      break;
+    }
+
+    case 'explorer':
+    case 'filebrowser': {
+      const pfx = w.type === 'explorer' ? 'sgl_explorer' : 'sgl_filebrowser';
+      if (w.rootText) setters.push(`${pfx}_set_root_text(${obj(w)}, "${escapeStr(w.rootText)}");`);
+      if (shouldGenerateValue(w.radius, defaults, 'radius')) setters.push(`${pfx}_set_radius(${obj(w)}, ${Math.max(0, Math.min(255, Math.round(Number(w.radius) || 0)))});`);
+      if (w.textColor) setters.push(`${pfx}_set_text_color(${obj(w)}, ${hexToSglColor(w.textColor)});`);
+      if (w.type === 'filebrowser' && w.iconColor) setters.push(`sgl_filebrowser_set_icon_color(${obj(w)}, ${hexToSglColor(w.iconColor)});`);
+      if (w.cardColor && w.cardBorderColor) setters.push(`${pfx}_set_card_style(${obj(w)}, ${hexToSglColor(w.cardColor)}, ${hexToSglColor(w.cardBorderColor)}, ${Math.round(Number(w.cardRadius) || 0)});`);
+      if (w.selColor && w.selBorderColor) setters.push(`${pfx}_set_sel_style(${obj(w)}, ${hexToSglColor(w.selColor)}, ${hexToSglColor(w.selBorderColor)}, ${Math.max(0, Math.min(255, Math.round(Number(w.selBorderWidth) || 0)))});`);
+      if (w.selectedColor) setters.push(`${pfx}_set_selected_color(${obj(w)}, ${hexToSglColor(w.selectedColor)});`);
+      if (w.borderColor) setters.push(`${pfx}_set_border_color(${obj(w)}, ${hexToSglColor(w.borderColor)});`);
+      if (w.bgColor) setters.push(`${pfx}_set_bg_color(${obj(w)}, ${hexToSglColor(w.bgColor)});`);
+      if (w.pathColor) setters.push(`${pfx}_set_path_color(${obj(w)}, ${hexToSglColor(w.pathColor)});`);
+      if (shouldGenerateFont(w, defaults)) setters.push(`${pfx}_set_text_font(${obj(w)}, &${getWidgetFontId(w, project)});`);
+      if (shouldGenerateValue(w.iconWidth, defaults, 'iconWidth')) setters.push(`${pfx}_set_icon_width(${obj(w)}, ${Math.max(0, Math.round(Number(w.iconWidth) || 0))});`);
+      if (shouldGenerateValue(w.alpha, defaults, 'alpha')) setters.push(`${pfx}_set_alpha(${obj(w)}, ${w.alpha});`);
+      if (w.borderWidth != null) setters.push(`${pfx}_set_border_width(${obj(w)}, ${Math.max(0, Math.min(255, Math.round(Number(w.borderWidth) || 0)))});`);
+      break;
+    }
+
+    case 'filedialog': {
+      if (w.rootText) setters.push(`sgl_filedialog_set_root_text(${obj(w)}, "${escapeStr(w.rootText)}");`);
+      if (shouldGenerateFont(w, defaults)) setters.push(`sgl_filedialog_set_text_font(${obj(w)}, &${getWidgetFontId(w, project)});`);
+      if (shouldGenerateValue(w.iconWidth, defaults, 'iconWidth')) setters.push(`sgl_filedialog_set_icon_width(${obj(w)}, ${Math.max(0, Math.round(Number(w.iconWidth) || 0))});`);
+      if (w.bgColor) setters.push(`sgl_filedialog_set_bg_color(${obj(w)}, ${hexToSglColor(w.bgColor)});`);
+      if (w.textColor) setters.push(`sgl_filedialog_set_text_color(${obj(w)}, ${hexToSglColor(w.textColor)});`);
+      if (w.cardColor && w.cardBorderColor) setters.push(`sgl_filedialog_set_card_style(${obj(w)}, ${hexToSglColor(w.cardColor)}, ${hexToSglColor(w.cardBorderColor)}, ${Math.round(Number(w.cardRadius) || 0)});`);
+      if (w.selColor && w.selBorderColor) setters.push(`sgl_filedialog_set_sel_style(${obj(w)}, ${hexToSglColor(w.selColor)}, ${hexToSglColor(w.selBorderColor)}, ${Math.max(0, Math.min(255, Math.round(Number(w.selBorderWidth) || 0)))});`);
+      const fdCb = w.confirmCb && String(w.confirmCb).trim();
+      if (fdCb && isValidCIdentifier(fdCb)) setters.push(`sgl_filedialog_set_confirm_cb(${obj(w)}, ${fdCb}, NULL);`);
+      break;
+    }
+
+    case 'avi': {
+      const aviFile = w.file && String(w.file).trim();
+      if (aviFile) setters.push(`(void)sgl_avi_load_file(${obj(w)}, "${escapeStr(aviFile)}");`);
+      setters.push(`sgl_avi_set_loop(${obj(w)}, ${w.loop === false ? 'false' : 'true'});`);
+      const aviFps = Math.round(Number(w.fps) || 0);
+      if (aviFps > 0) setters.push(`sgl_avi_set_fps(${obj(w)}, ${Math.max(1, Math.min(60, aviFps))});`);
+      if (w.autoPlay && aviFile) setters.push(`sgl_avi_play(${obj(w)});`);
+      break;
+    }
   }
 
   return setters;
