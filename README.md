@@ -96,7 +96,7 @@ npm run tauri dev
 
 ## 使用流程
 
-1. 启动 `sgl-ui-designer.exe`，新建项目或打开 `.sgl` 项目文件。
+1. 启动 `sgl-ui-designer.exe`，新建项目或打开 `.sgl` 项目文件。新建项目会自动引入系统微软雅黑作为默认字体（找不到时使用内置 Consolas14）；已有项目可在资源面板点击“+ 微软雅黑（系统字体）”一键添加。
 2. 在编辑器中拖拽控件、调整属性与事件。
 3. 点击“运行”：首次会在项目文件所在目录自动克隆 `sgl-port-windows-vscode` 编译工作区，生成 `code/`、`demo/ui.c` 等，随后编译并启动仿真器。
 4. 项目相关文件都放在项目文件所在目录下（`code/`、`log/`、`resources/`、`sgl-port-windows-vscode/`），建议为每个项目单独建一个文件夹。

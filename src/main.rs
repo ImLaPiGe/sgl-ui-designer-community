@@ -6810,6 +6810,7 @@ fn main() {
             get_image_data_url,
             get_opaque_image_data_url,
             get_font_file_fingerprint,
+            get_default_font_path,
             download_and_install_update,
             generate_font_c,
             save_png_to_desktop_or_dir,
@@ -7054,6 +7055,24 @@ fn generate_font_c(
         smart_mono.unwrap_or(false),
         None, // 设计器预览始终片内字模
     )
+}
+
+/// 查找系统默认中文字体（优先微软雅黑），供新建项目/默认字体按钮使用
+#[tauri::command]
+fn get_default_font_path() -> Option<String> {
+    let candidates = [
+        "C:/Windows/Fonts/msyh.ttc",
+        "C:/Windows/Fonts/msyh.ttf",
+        "/System/Library/Fonts/PingFang.ttc",
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc",
+    ];
+    for p in candidates {
+        if std::path::Path::new(p).is_file() {
+            return Some(p.to_string());
+        }
+    }
+    None
 }
 
 /// 返回字体文件指纹（大小+修改时间），用于前端缓存失效判定

@@ -293,14 +293,13 @@ export const AppState = {
       zOrder: maxZ + 1,
       ...defaults
     };
-    // 需要字体的控件：有字体资源时默认第一个；无字体资源时留空
+    // 需要字体的控件：优先微软雅黑 → 项目第一个字体 → SGL 内置 Consolas14
     if (widget.hasOwnProperty('fontFamily') && (!widget.fontFamily || widget.fontFamily === 'default')) {
       const fonts = (this.project && this.project.resources && this.project.resources.fonts) || [];
-      if (fonts.length > 0 && fonts[0] && fonts[0].path) {
-        widget.fontFamily = fonts[0].path;
-      } else {
-        widget.fontFamily = '';
-      }
+      const usable = fonts.filter(f => f && (f.path || f.name));
+      const yahei = usable.find(f => /(^|[\/\\])(msyh|yahei)/i.test((f.path || '') + '/' + (f.name || '')) || /微软雅黑/.test(f.name || ''));
+      const pick = yahei || usable[0];
+      widget.fontFamily = pick ? (pick.path || pick.name) : builtinFontFamilyValue('consolas14');
     }
     // ring 控件：根据宽高计算内外径
     if (type === 'ring') {
@@ -1112,6 +1111,25 @@ export const AppState = {
     }
   },
   
+
+  // 新项目默认字体：优先引入系统微软雅黑（找不到则由控件默认回退到内置 Consolas14）
+  async ensureDefaultFont() {
+    if (!this.project.resources) this.project.resources = { fonts: [], images: [] };
+    if (!Array.isArray(this.project.resources.fonts)) this.project.resources.fonts = [];
+    if (this.project.resources.fonts.length > 0) return null;
+    try {
+      const p = await invoke('get_default_font_path');
+      if (!p) return null;
+      const path = String(p).replace(/\\/g, '/');
+      const name = path.split('/').pop();
+      if (!this.project.resources.fonts.some(f => String(f.path || '').replace(/\\/g, '/') === path)) {
+        this.project.resources.fonts.push({ name, path });
+      }
+      return { name, path };
+    } catch (e) {
+      return null;
+    }
+  },
 
   reset() {
     localStorage.removeItem('sgl_project');

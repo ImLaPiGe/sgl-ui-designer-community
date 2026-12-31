@@ -14,10 +14,13 @@ document.getElementById('btn-repo').addEventListener('click', () => open(REPO_UR
 const upstreamLink = document.getElementById('link-upstream');
 if (upstreamLink) upstreamLink.addEventListener('click', (e) => { e.preventDefault(); open(UPSTREAM_URL); });
 document.getElementById('btn-sgl-repo').addEventListener('click', () => open(SGL_REPO_URL));
-document.getElementById('btn-new-project').addEventListener('click', () => {
+async function startNewProject() {
   AppState.reset();
+  await AppState.ensureDefaultFont();
+  AppState.save();
   navigate('editor');
-});
+}
+document.getElementById('btn-new-project').addEventListener('click', startNewProject);
 document.getElementById('btn-open-project').addEventListener('click', async () => {
   const result = await AppState.openProject();
   if (result.ok) {
@@ -28,10 +31,7 @@ document.getElementById('btn-open-project').addEventListener('click', async () =
   }
 });
 
-document.getElementById('card-new').addEventListener('click', () => {
-  AppState.reset();
-  navigate('editor');
-});
+document.getElementById('card-new').addEventListener('click', startNewProject);
 document.getElementById('card-open').addEventListener('click', async () => {
   const result = await AppState.openProject();
   if (result.ok) {
@@ -46,13 +46,14 @@ document.getElementById('card-demo1').addEventListener('click', () => loadDemo('
 document.getElementById('card-demo2').addEventListener('click', () => loadDemo('menu'));
 document.getElementById('card-demo3').addEventListener('click', () => loadDemo('keypad'));
 
-function loadDemo(type) {
+async function loadDemo(type) {
   AppState.reset();
   const demo = DEMOS[type];
   if (!demo) return;
   Object.assign(AppState.project, demo.project);
   AppState.project.pages = demo.pages;
   AppState.currentPageId = demo.pages[0].id;
+  await AppState.ensureDefaultFont();
   AppState.migrateProject();
   AppState.save();
   showToast('Demo 已加载', 'success');

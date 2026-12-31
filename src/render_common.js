@@ -8,6 +8,8 @@ export const SGL_FONT_MAP = {
   'simkai.ttf': '"KaiTi", "楷体", "STKaiti", serif',
   'simsunb.ttf': '"SimSun", "宋体", "NSimSun", serif',
   'msyh.ttf': '"Microsoft YaHei", "微软雅黑", "PingFang SC", sans-serif',
+  'msyh.ttc': '"Microsoft YaHei", "微软雅黑", "PingFang SC", sans-serif',
+  'msyhbd.ttc': '"Microsoft YaHei", "微软雅黑", "PingFang SC", sans-serif',
   'arial.ttf': 'Arial, "Helvetica Neue", Helvetica, sans-serif',
   'DejaVuSans.ttf': '"DejaVu Sans", "Bitstream Vera Sans", sans-serif',
   'sourcehansans.ttf': '"Source Han Sans CN", "Noto Sans CJK SC", "PingFang SC", sans-serif',

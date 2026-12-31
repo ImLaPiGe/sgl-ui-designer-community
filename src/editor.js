@@ -7066,6 +7066,53 @@ document.querySelectorAll('.resource-tab').forEach(tab => {
   });
 });
 
+// 添加默认字体：优先系统微软雅黑，找不到则把空字体控件设为内置 Consolas14
+const btnAddDefaultFont = document.getElementById('btn-add-default-font');
+if (btnAddDefaultFont) btnAddDefaultFont.addEventListener('click', async () => {
+  try {
+    if (!AppState.project.resources) AppState.project.resources = { fonts: [], images: [] };
+    if (!Array.isArray(AppState.project.resources.fonts)) AppState.project.resources.fonts = [];
+    const p = await invoke('get_default_font_path');
+    let addedPath = '';
+    if (p) {
+      addedPath = String(p).replace(/\\/g, '/');
+      const name = addedPath.split('/').pop();
+      if (!AppState.project.resources.fonts.some(f => String(f.path || '').replace(/\\/g, '/') === addedPath)) {
+        AppState.project.resources.fonts.push({ name, path: addedPath });
+      }
+      _reportedMissingFontWidget.clear();
+      await registerFontFile(p);
+    }
+    let patched = 0;
+    const fallback = addedPath || builtinFontFamilyValue('consolas14');
+    (AppState.project.pages || []).forEach(page => {
+      (page.widgets || []).forEach(w => {
+        if (!w.hasOwnProperty('fontFamily')) return;
+        const cur = w.fontFamily;
+        if (!cur || cur === 'default' || !isBuiltinFontFamily(cur) && !isFontMatchedInProject(cur, AppState.project.resources.fonts)) {
+          w.fontFamily = fallback;
+          patched++;
+        }
+      });
+    });
+    AppState.notify();
+    renderWidgetProps();
+    if (p) {
+      logMessage(`已添加默认字体: ${addedPath.split('/').pop()}，更新 ${patched} 个控件`, 'success');
+    } else {
+      logMessage(`未找到系统微软雅黑，已将 ${patched} 个空字体控件设为内置 Consolas14`, 'warn');
+    }
+    if (AppState.projectPath) {
+      const saveResult = await AppState.saveProject();
+      if (saveResult && saveResult.ok) logMessage('已将字体复制到项目 resources/fonts 目录', 'success');
+      else if (saveResult && saveResult.msg) logMessage('字体已添加，但保存/复制失败: ' + saveResult.msg, 'warn');
+    }
+    if (p) await preloadSglFontData();
+  } catch (err) {
+    logMessage('添加默认字体失败: ' + err, 'error');
+  }
+});
+
 // 添加字体
 document.getElementById('btn-add-font').addEventListener('click', async () => {
   try {
